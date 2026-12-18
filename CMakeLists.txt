@@ -292,6 +292,11 @@ if(DARKVOICE_BUILD_PRODUCTS)
         add_executable(darkvoice_plugin_tests tests/plugin_tests.cpp)
         # Reuse Vocal's shared-code archive instead of compiling JUCE modules again.
         target_link_libraries(darkvoice_plugin_tests PRIVATE DarkVoiceVocal)
+        if(MSVC)
+            # Five concurrent test processors each embed over 192 KiB of analysis
+            # buffers. Match an 8 MiB test stack without changing any product.
+            target_link_options(darkvoice_plugin_tests PRIVATE /STACK:8388608)
+        endif()
         target_include_directories(darkvoice_plugin_tests PRIVATE
             "${darkvoice_juce_dir}/modules" "${CMAKE_CURRENT_SOURCE_DIR}/include")
         target_compile_features(darkvoice_plugin_tests PRIVATE cxx_std_20)

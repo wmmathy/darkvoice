@@ -1040,3 +1040,13 @@ head checks and normal review still gate PR48; no merge or release is claimed.
 Preview now includes Character/quality integration ancestry without modifying
 preview runtime, UI, tests or build definitions. All active contracts and test
 repairs are retained. Exact-head validation remains pending before normal merge.
+
+## Windows x64 beta preparation — 2026-12-18
+
+PR48 merged. PR47 and PR49 remain drafts with passing head workflows and
+no submitted GitHub reviews at inspection. PR50 stacks on PR49, which contains
+PR47. Windows packaging and testing instructions are in WINDOWS_BETA.md.
+The editor uses a compact header below 740 px and exposes hover help.
+The parameter catalog, state schema and preview assets are unchanged.
+Manual qualification is now requested. Keep host and listening results distinct
+from automated tests. No release or merge is implied by workflow artifacts.

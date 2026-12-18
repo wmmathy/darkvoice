@@ -1,3 +1,4 @@
+#include "AlignedStorage.hpp"
 #include "darkvoice/GainProcessor.hpp"
 
 #include <array>
@@ -27,7 +28,7 @@ void *allocateAligned(std::size_t size, std::size_t alignment) {
         throw std::bad_alloc{};
     }
     const auto rounded = (size + alignment - 1) / alignment * alignment;
-    if (auto *memory = std::aligned_alloc(alignment, rounded)) {
+    if (auto *memory = test_storage::allocate(rounded, alignment)) {
         return memory;
     }
     throw std::bad_alloc{};
@@ -59,16 +60,16 @@ void *operator new[](std::size_t size, std::align_val_t alignment) {
     return allocation_probe::allocateAligned(size, static_cast<std::size_t>(alignment));
 }
 void operator delete(void *memory, std::align_val_t) noexcept {
-    std::free(memory);
+    test_storage::release(memory);
 }
 void operator delete[](void *memory, std::align_val_t) noexcept {
-    std::free(memory);
+    test_storage::release(memory);
 }
 void operator delete(void *memory, std::size_t, std::align_val_t) noexcept {
-    std::free(memory);
+    test_storage::release(memory);
 }
 void operator delete[](void *memory, std::size_t, std::align_val_t) noexcept {
-    std::free(memory);
+    test_storage::release(memory);
 }
 
 namespace {

@@ -1127,3 +1127,22 @@ All44,108 assertions and132 composed routes remain enabled. The engine test
 runtime budget is now1200seconds; a bounded rerun of the unchanged instrumented
 binary is in progress. This does not change DSP limits or claim a callback deadline.
 Existing native jobs already allow45minutes; no CI job limit was relaxed.
+
+## Windows beta preparation — 2026-12-18
+
+PR49 head 116dc3a, Actions job 135905256104, Linux ASan/UBSan passed 28/28.
+Engine regression passed in 726.59 s. The old 600.13 s timeout remains recorded.
+The separate earlier local rerun log was unavailable in the fresh environment.
+
+Windows x64 LLVM-MinGW UCRT Release, CMake 4.5.1 and Ninja, 3807157 with
+portable aligned test storage, passed 28/28 core CTests in 143.17 s using
+ctest --test-dir build/core --output-on-failure --no-tests=error -j 5.
+Separate engine run passed 44,108 checks including 132 zero-error routes.
+JUCE 8.0.6 rejects MinGW. Product builds use MSVC on Windows CI.
+Run 50269367305 failed on C4244. Typed ring resets and explicit tap delay
+conversions address the diagnostics without turning off warnings.
+Packaging layout checked with fixtures only. Manual and host results pending.
+Run 50269713518 built all three products. Preview service, analysis worker
+and presets passed. Linked state/audio crashed after 3.90 s. Its five-processor
+fixture alone requires over 960 KiB for analyzer arrays. Reserve 8 MiB for
+this MSVC test executable only and rerun the full linked suite.

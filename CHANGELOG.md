@@ -1,5 +1,11 @@
 # Changelog
 
+## Windows x64 beta preparation
+
+- Add unsigned Studio and VST3 workflow packaging, source archives and SHA-256.
+- Provide editor hover help and a 900 x 680 compact layout for short displays.
+- Support Windows aligned allocation probes and retain strict MSVC warnings.
+
 ## Effect examples and Transducer development
 
 - Add local male/female speech and singing effect examples, Dry/Effect playback
