@@ -1583,3 +1583,15 @@ and DAW tests remain deferred.
 
 Assignments use isolated worktrees based on this frozen contract. Core writer's
 implementation files are frozen except for requested QA fixes.
+
+## Whole preset previews v1
+
+The panel copies the validated bank on opening. A preset request snapshots
+the same parameter mapping as live processing, using current host tempo when
+requested and leaving bypass under host control. The worker receives a value
+copy of the definition and request together. ID 65534 identifies a preset
+render, outside the 30 static effect IDs. No preset ID enters plugin state.
+Singing uses the full original mono PCM verse, scaled on the worker to 0.6
+peak before processing. The renderer accepts up to 12 seconds of source and
+3 seconds of tail within a 16 second clip bound. Shared dry/wet protection,
+generation cancellation and bounded audio-thread playback remain in effect.

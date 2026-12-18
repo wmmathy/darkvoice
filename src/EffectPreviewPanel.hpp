@@ -1,10 +1,10 @@
 #pragma once
-#include "EffectPreviewService.hpp"
+#include "PluginProcessor.hpp"
 #include <juce_gui_basics/juce_gui_basics.h>
 
 class EffectPreviewPanel final : public juce::Component, private juce::Timer {
   public:
-    explicit EffectPreviewPanel(darkvoice::EffectPreviewService &);
+    EffectPreviewPanel(DarkVoiceProcessor &, const darkvoice::PresetBank &, const juce::String &);
     ~EffectPreviewPanel() override;
     void resized() override;
     void paint(juce::Graphics &) override;
@@ -13,9 +13,12 @@ class EffectPreviewPanel final : public juce::Component, private juce::Timer {
     void timerCallback() override;
     void selectionChanged();
     darkvoice::EffectPreviewService &service_;
-    juce::ComboBox effect_, voice_, source_;
+    DarkVoiceProcessor &processor_;
+    std::vector<darkvoice::Preset> presets_;
+    juce::ComboBox mode_, preset_, effect_, voice_, source_;
+    juce::TextButton previous_{"Previous"}, next_{"Next"};
     juce::TextButton play_{"Play"}, stop_{"Stop"}, credits_{"Recording credits"};
-    juce::ToggleButton processed_{"Effect (off = Dry)"};
+    juce::ToggleButton processed_{"Processed (off = Dry)"};
     juce::Slider level_;
     juce::Label title_, help_, status_, levelLabel_{"", "Preview level"};
     juce::TextEditor notices_;

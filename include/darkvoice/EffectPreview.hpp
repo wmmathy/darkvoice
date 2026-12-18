@@ -13,9 +13,9 @@ enum class PreviewVoice : std::uint8_t { Male, Female };
 enum class PreviewSampleKind : std::uint8_t { Speech, Singing };
 using PreviewEffectId = std::uint16_t;
 inline constexpr std::size_t previewSlotCount = 3;
-inline constexpr double maximumPreviewSourceSeconds = 6;
+inline constexpr double maximumPreviewSourceSeconds = 12;
 inline constexpr double maximumPreviewTailSeconds = 3;
-inline constexpr double maximumPreviewClipSeconds = 10;
+inline constexpr double maximumPreviewClipSeconds = 16;
 constexpr bool validPreviewVoice(PreviewVoice voice) noexcept {
     return voice == PreviewVoice::Male || voice == PreviewVoice::Female;
 }

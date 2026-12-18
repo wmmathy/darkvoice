@@ -1,5 +1,11 @@
 # Changelog
 
+## Whole preset audition
+
+- Compare factory and saved presets without changing live parameters.
+- Replace both vowel examples with full male and female sung verses.
+- Add Previous and Next alongside individual effect previews.
+
 ## Windows x64 beta preparation
 
 - Add unsigned Studio and VST3 workflow packaging, source archives and SHA-256.

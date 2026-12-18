@@ -1050,3 +1050,9 @@ The editor uses a compact header below 740 px and exposes hover help.
 The parameter catalog, state schema and preview assets are unchanged.
 Manual qualification is now requested. Keep host and listening results distinct
 from automated tests. No release or merge is implied by workflow artifacts.
+
+## Preset audition
+
+Whole preset and Single effect modes share the preview worker. Factory and
+saved user presets are available without applying them. The original VocalSet
+song takes replace both vowel samples. Windows validation is pending.

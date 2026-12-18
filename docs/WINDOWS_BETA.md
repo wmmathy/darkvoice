@@ -12,12 +12,23 @@ Proceed only if True and you trust the originating workflow and revision. The ch
 * To roll back, close the apps, remove these copies, restore previous bundles and rescan. Keep user presets and work on copies of sessions.
 * See REVISION.txt, LICENSE, DEPENDENCIES.md and preview credits. Corresponding source archives are included. Pitch display is analysis only. Pitch correction, formant shifting and harmony are unavailable.
 
+## Compare sounds
+
+Select a preset in the editor and click **Preview sound...**. Whole preset opens
+on the selected sound. Pick Male or Female and press Play. Auto uses the full
+sung verse for presets. Previous and Next restart an active example from the
+beginning. Turn Processed off for the dry recording, then back on to compare
+at the same position. Single effect keeps the 30 individual demonstrations.
+Reopen the window to pick up saved or renamed presets. Use Load in the main
+editor only when you want to apply the sound. Previews use the host output.
+
 ## Manual test record
 
 Record revision, Windows version, scaling, device, host/version, sample rate, buffer, steps and pass/fail/blocked per check. Stop playback on feedback or excessive levels.
 
 - [ ] Launch and reopen Studio. Check device selection, input mute, bypass, meters and dry pitch with a steady note.
 - [ ] At 100% and 125% scaling, resize, visit every tab, hover controls, type a value and check keyboard focus and readable units.
+- [ ] Compare two factory presets and one saved user preset with the same singer. Check Previous, Next, dry comparison, stopping and the unchanged live preset.
 - [ ] Play male and female speech and singing. Compare dry and processed examples including Telephone, Megaphone and Radio. Stop, close and reopen preview. Verify live controls, quality and preset stay unchanged.
 - [ ] Sweep each effect mix from neutral and back. Check Character on both sides of zero, Colour, dynamics, EQ, modulation, delay and reverb. Listen for clicks, dropouts, clipped tails and level jumps.
 - [ ] Save, rename, favorite, filter, export and reimport a scratch preset. Recall an older preset and compare values after restart.

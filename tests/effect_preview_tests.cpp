@@ -178,7 +178,7 @@ void failuresAndGain() {
     gen = 2;
     source.clear();
     invalid();
-    source.assign(288001, 0);
+    source.assign(576001, 0);
     invalid();
     source = fixture(48000);
     d = *darkvoice::previewDefinition(10);
@@ -209,7 +209,10 @@ void failuresAndGain() {
     source.assign(288000, 0);
     d.tailSeconds = 3;
     check(render() == darkvoice::PreviewRenderResult::Success && clip.frames == 432000,
-          "maximum source and tail");
+          "six second source and tail");
+    source.assign(576000, 0);
+    check(render() == darkvoice::PreviewRenderResult::Success && clip.frames == 720000,
+          "maximum song and tail");
     d = *darkvoice::previewDefinition(5);
     r.effect = d.id;
     source.assign(4800, 0);
@@ -222,7 +225,7 @@ void failuresAndGain() {
     source.clear();
     clip.generation = 999;
     invalid();
-    source.assign(288001, 0);
+    source.assign(576001, 0);
     invalid();
     // Cancel after real processing has begun, rather than merely a stale request.
     source = fixture(48000, 6);

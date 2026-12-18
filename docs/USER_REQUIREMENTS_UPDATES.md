@@ -50,3 +50,8 @@ checksums, installation instructions and a manual checklist. Improve usability
 and test implemented functions now, superseding all previous manual deferrals.
 Preserve existing gates, experimental branches, state and automation compatibility.
 Unsigned workflow artifacts are authorized. Public release publication is separate.
+
+## Whole-preset previews and sung examples
+
+Audition complete presets as well as individual effects. Replace sustained
+vowels with natural song performances that make comparisons easier.

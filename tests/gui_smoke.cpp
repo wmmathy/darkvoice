@@ -402,7 +402,7 @@ int main(int argc, char **argv) {
         juce::TextButton *previewButton = nullptr;
         for (auto *component : components)
             if (auto *button = dynamic_cast<juce::TextButton *>(component);
-                button && button->getButtonText() == "Preview effects...")
+                button && button->getButtonText() == "Preview sound...")
                 previewButton = button;
         if (!previewButton || previewButton->getBounds() != juce::Rectangle<int>(744, 141, 132, 30))
             return 41;
@@ -411,7 +411,7 @@ int main(int argc, char **argv) {
         for (int i = 0; i < juce::TopLevelWindow::getNumTopLevelWindows(); ++i)
             if (auto *window =
                     dynamic_cast<juce::DialogWindow *>(juce::TopLevelWindow::getTopLevelWindow(i));
-                window && window->getName() == "Effect examples")
+                window && window->getName() == "Preview sound")
                 previewWindow = window;
         if (!previewWindow || !previewWindow->isVisible())
             return 42;
@@ -419,9 +419,20 @@ int main(int argc, char **argv) {
         std::set<juce::Component *> previewVisited;
         collect(*previewWindow, previewComponents, previewVisited);
         juce::ComboBox *voice = nullptr, *effect = nullptr;
+        juce::ComboBox *previewMode = nullptr, *previewPreset = nullptr;
+        juce::TextButton *nextSound = nullptr;
         juce::TextButton *play = nullptr, *stop = nullptr;
         juce::ToggleButton *processed = nullptr;
         for (auto *component : previewComponents) {
+            if (auto *combo = dynamic_cast<juce::ComboBox *>(component)) {
+                if (combo->getName() == "Preview mode")
+                    previewMode = combo;
+                if (combo->getName() == "Preview preset")
+                    previewPreset = combo;
+            }
+            if (auto *button = dynamic_cast<juce::TextButton *>(component);
+                button && button->getButtonText() == "Next")
+                nextSound = button;
             if (auto *combo = dynamic_cast<juce::ComboBox *>(component);
                 combo && combo->getName() == "Preview voice")
                 voice = combo;
@@ -435,15 +446,26 @@ int main(int argc, char **argv) {
                     stop = button;
             }
             if (auto *button = dynamic_cast<juce::ToggleButton *>(component);
-                button && button->getButtonText() == "Effect (off = Dry)")
+                button && button->getButtonText() == "Processed (off = Dry)")
                 processed = button;
         }
         if (!voice || !effect || effect->getNumItems() != 30 || !play || !stop || !processed)
             return 43;
         juce::MemoryBlock previewBefore;
         processor.getStateInformation(previewBefore);
-        for (int selectedEffect : {1, 28, 29, 30}) {
-            effect->setSelectedId(selectedEffect, juce::sendNotificationSync);
+        if (!previewMode || !previewPreset || !nextSound || previewMode->getSelectedId() != 1 ||
+            !previewPreset->getText().contains("Industrial Bass") ||
+            previewPreset->getNumItems() != 15)
+            return 57;
+        nextSound->onClick();
+        if (previewPreset->getText().contains("Industrial Bass") ||
+            presetSelection->getSelectedId() != industrial)
+            return 58;
+        for (int selectedEffect : {static_cast<int>(darkvoice::presetPreviewId), 1, 28, 29, 30}) {
+            if (selectedEffect != darkvoice::presetPreviewId) {
+                previewMode->setSelectedId(2, juce::sendNotificationSync);
+                effect->setSelectedId(selectedEffect, juce::sendNotificationSync);
+            }
             for (int selectedVoice : {1, 2}) {
                 voice->setSelectedId(selectedVoice, juce::sendNotificationSync);
                 play->onClick();
@@ -467,6 +489,11 @@ int main(int argc, char **argv) {
                         (selectedVoice == 1 ? darkvoice::PreviewVoice::Male
                                             : darkvoice::PreviewVoice::Female))
                     return 44;
+                if (selectedEffect == darkvoice::presetPreviewId &&
+                    (processor.effectPreview().status().sampleKind !=
+                         darkvoice::PreviewSampleKind::Singing ||
+                     processor.effectPreview().status().totalFrames < 13 * 48000))
+                    return 59;
                 float previewPeak = 0;
                 for (int block = 0; block < 96; ++block) {
                     previewAudio.clear();

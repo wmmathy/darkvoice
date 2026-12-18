@@ -384,19 +384,20 @@ DarkVoiceEditor::DarkVoiceEditor(DarkVoiceProcessor &p, juce::File root)
     import_.onClick = [this] { chooseImport(); };
     export_.onClick = [this] { chooseExport(); };
     const auto result = bank_.refresh();
-    preview_.setTooltip("Compare dry and processed samples without changing your live preset.");
+    preview_.setTooltip("Hear a whole preset or one effect without changing your live sound.");
     addAndMakeVisible(preview_);
     preview_.onClick = [this] {
-        if (previewWindow_) {
+        if (previewWindow_ && previewWindow_->isVisible()) {
             previewWindow_->setVisible(true);
             previewWindow_->toFront(true);
             return;
         }
         struct PreviewWindow final : juce::DialogWindow {
-            explicit PreviewWindow(darkvoice::EffectPreviewService &service)
-                : DialogWindow("Effect examples", juce::Colour(0xff1c2229), true),
-                  service_(service) {
-                setContentOwned(new EffectPreviewPanel(service), true);
+            PreviewWindow(DarkVoiceProcessor &processor, const darkvoice::PresetBank &bank,
+                          const juce::String &selected)
+                : DialogWindow("Preview sound", juce::Colour(0xff1c2229), true),
+                  service_(processor.effectPreview()) {
+                setContentOwned(new EffectPreviewPanel(processor, bank, selected), true);
                 setUsingNativeTitleBar(true);
                 centreAroundComponent(nullptr, getWidth(), getHeight());
             }
@@ -406,7 +407,7 @@ DarkVoiceEditor::DarkVoiceEditor(DarkVoiceProcessor &p, juce::File root)
             }
             darkvoice::EffectPreviewService &service_;
         };
-        previewWindow_ = std::make_unique<PreviewWindow>(processor_.effectPreview());
+        previewWindow_ = std::make_unique<PreviewWindow>(processor_, bank_, selectedId());
         previewWindow_->setVisible(true);
     };
     refreshPresets();

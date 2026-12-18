@@ -75,84 +75,100 @@ bool DarkVoiceProcessor::isBusesLayoutSupported(const BusesLayout &layout) const
     return input == layout.getMainOutputChannelSet() &&
            (input == juce::AudioChannelSet::mono() || input == juce::AudioChannelSet::stereo());
 }
-darkvoice::EngineParameters DarkVoiceProcessor::snapshot() const noexcept {
+namespace {
+template <typename Read> darkvoice::EngineParameters readSound(Read read, float tempo) {
     darkvoice::EngineParameters p;
-    p.inputDb = raw_[0]->load(std::memory_order_relaxed);
-    p.outputDb = raw_[1]->load(std::memory_order_relaxed);
-    p.highPassHz = raw_[2]->load(std::memory_order_relaxed);
-    p.drive = raw_[3]->load(std::memory_order_relaxed);
-    p.thresholdDb = raw_[4]->load(std::memory_order_relaxed);
-    p.ratio = raw_[5]->load(std::memory_order_relaxed);
-    p.mix = raw_[6]->load(std::memory_order_relaxed);
-    p.bypass = raw_[7]->load(std::memory_order_relaxed) >= 0.5f;
-    p.eqLowHz = raw_[8]->load(std::memory_order_relaxed);
-    p.eqLowGainDb = raw_[9]->load(std::memory_order_relaxed);
-    p.eqMidHz = raw_[10]->load(std::memory_order_relaxed);
-    p.eqMidGainDb = raw_[11]->load(std::memory_order_relaxed);
-    p.eqMidQ = raw_[12]->load(std::memory_order_relaxed);
-    p.eqHighHz = raw_[13]->load(std::memory_order_relaxed);
-    p.eqHighGainDb = raw_[14]->load(std::memory_order_relaxed);
-    p.delayMs = raw_[15]->load(std::memory_order_relaxed);
-    p.delayFeedback = raw_[16]->load(std::memory_order_relaxed);
-    p.delayMix = raw_[17]->load(std::memory_order_relaxed);
-    p.reverbSize = raw_[18]->load(std::memory_order_relaxed);
-    p.reverbDamping = raw_[19]->load(std::memory_order_relaxed);
-    p.reverbMix = raw_[20]->load(std::memory_order_relaxed);
-    p.gateThresholdDb = raw_[21]->load(std::memory_order_relaxed);
-    p.gateRatio = raw_[22]->load(std::memory_order_relaxed);
-    p.gateReleaseMs = raw_[23]->load(std::memory_order_relaxed);
-    p.deEssHz = raw_[24]->load(std::memory_order_relaxed);
-    p.deEssThresholdDb = raw_[25]->load(std::memory_order_relaxed);
-    p.deEssReductionDb = raw_[26]->load(std::memory_order_relaxed);
-    p.chorusRateHz = raw_[27]->load(std::memory_order_relaxed);
-    p.chorusDepthMs = raw_[28]->load(std::memory_order_relaxed);
-    p.chorusMix = raw_[29]->load(std::memory_order_relaxed);
-    p.stereoWidth = raw_[30]->load(std::memory_order_relaxed);
-    p.flangerRateHz = raw_[31]->load(std::memory_order_relaxed);
-    p.flangerDepthMs = raw_[32]->load(std::memory_order_relaxed);
-    p.flangerFeedback = raw_[33]->load(std::memory_order_relaxed);
-    p.flangerMix = raw_[34]->load(std::memory_order_relaxed);
-    p.limiterEnabled = raw_[35]->load(std::memory_order_relaxed) >= 0.5f;
-    p.limiterCeilingDb = raw_[36]->load(std::memory_order_relaxed);
-    p.limiterReleaseMs = raw_[37]->load(std::memory_order_relaxed);
+    p.inputDb = read(0);
+    p.outputDb = read(1);
+    p.highPassHz = read(2);
+    p.drive = read(3);
+    p.thresholdDb = read(4);
+    p.ratio = read(5);
+    p.mix = read(6);
+    p.bypass = read(7) >= 0.5f;
+    p.eqLowHz = read(8);
+    p.eqLowGainDb = read(9);
+    p.eqMidHz = read(10);
+    p.eqMidGainDb = read(11);
+    p.eqMidQ = read(12);
+    p.eqHighHz = read(13);
+    p.eqHighGainDb = read(14);
+    p.delayMs = read(15);
+    p.delayFeedback = read(16);
+    p.delayMix = read(17);
+    p.reverbSize = read(18);
+    p.reverbDamping = read(19);
+    p.reverbMix = read(20);
+    p.gateThresholdDb = read(21);
+    p.gateRatio = read(22);
+    p.gateReleaseMs = read(23);
+    p.deEssHz = read(24);
+    p.deEssThresholdDb = read(25);
+    p.deEssReductionDb = read(26);
+    p.chorusRateHz = read(27);
+    p.chorusDepthMs = read(28);
+    p.chorusMix = read(29);
+    p.stereoWidth = read(30);
+    p.flangerRateHz = read(31);
+    p.flangerDepthMs = read(32);
+    p.flangerFeedback = read(33);
+    p.flangerMix = read(34);
+    p.limiterEnabled = read(35) >= 0.5f;
+    p.limiterCeilingDb = read(36);
+    p.limiterReleaseMs = read(37);
     const auto discrete = [](float value, int maximum) noexcept {
         return std::isfinite(value) && value >= 0 && value <= maximum && std::trunc(value) == value
                    ? static_cast<int>(value)
                    : -1;
     };
-    p.stereoDelayMode = discrete(raw_[38]->load(std::memory_order_relaxed), 2);
-    p.stereoDelayMs = raw_[39]->load(std::memory_order_relaxed);
-    p.stereoDelayFeedback = raw_[40]->load(std::memory_order_relaxed);
-    p.stereoDelayMix = raw_[41]->load(std::memory_order_relaxed);
-    p.stereoDelaySync = raw_[42]->load(std::memory_order_relaxed) >= .5f;
-    p.stereoDelayBpm = raw_[43]->load(std::memory_order_relaxed);
-    p.stereoDelayDivision = discrete(raw_[44]->load(std::memory_order_relaxed), 5);
-    const auto actual = hostTempoBpm();
-    if (raw_[45]->load(std::memory_order_relaxed) >= .5f && actual >= 20 && actual <= 300)
+    p.stereoDelayMode = discrete(read(38), 2);
+    p.stereoDelayMs = read(39);
+    p.stereoDelayFeedback = read(40);
+    p.stereoDelayMix = read(41);
+    p.stereoDelaySync = read(42) >= .5f;
+    p.stereoDelayBpm = read(43);
+    p.stereoDelayDivision = discrete(read(44), 5);
+    const auto actual = tempo;
+    if (read(45) >= .5f && actual >= 20 && actual <= 300)
         p.stereoDelayBpm = actual;
-    p.doublerSeparationMs = raw_[46]->load(std::memory_order_relaxed);
-    p.doublerVariationMs = raw_[47]->load(std::memory_order_relaxed);
-    p.doublerRateHz = raw_[48]->load(std::memory_order_relaxed);
-    p.doublerMix = raw_[49]->load(std::memory_order_relaxed);
-    p.spaceModel = discrete(raw_[50]->load(std::memory_order_relaxed), 2);
-    p.spaceDecay = raw_[51]->load(std::memory_order_relaxed);
-    p.spaceToneHz = raw_[52]->load(std::memory_order_relaxed);
-    p.spacePreDelayMs = raw_[53]->load(std::memory_order_relaxed);
-    p.spaceMix = raw_[54]->load(std::memory_order_relaxed);
-    p.colourModel = discrete(raw_[55]->load(std::memory_order_relaxed), 1);
-    p.colourDrive = raw_[56]->load(std::memory_order_relaxed);
-    p.colourToneHz = raw_[57]->load(std::memory_order_relaxed);
-    p.colourMix = raw_[58]->load(std::memory_order_relaxed);
-    p.sculptBodyDb = raw_[59]->load(std::memory_order_relaxed);
-    p.sculptWarmthDb = raw_[60]->load(std::memory_order_relaxed);
-    p.sculptPresenceDb = raw_[61]->load(std::memory_order_relaxed);
-    p.sculptBreathiness = raw_[62]->load(std::memory_order_relaxed);
-    p.sculptDepthDb = raw_[63]->load(std::memory_order_relaxed);
-    p.sculptResonanceDb = raw_[64]->load(std::memory_order_relaxed);
-    p.sculptCharacter = raw_[65]->load(std::memory_order_relaxed);
-    p.transducerModel = discrete(raw_[66]->load(std::memory_order_relaxed), 2);
-    p.transducerMix = raw_[67]->load(std::memory_order_relaxed);
+    p.doublerSeparationMs = read(46);
+    p.doublerVariationMs = read(47);
+    p.doublerRateHz = read(48);
+    p.doublerMix = read(49);
+    p.spaceModel = discrete(read(50), 2);
+    p.spaceDecay = read(51);
+    p.spaceToneHz = read(52);
+    p.spacePreDelayMs = read(53);
+    p.spaceMix = read(54);
+    p.colourModel = discrete(read(55), 1);
+    p.colourDrive = read(56);
+    p.colourToneHz = read(57);
+    p.colourMix = read(58);
+    p.sculptBodyDb = read(59);
+    p.sculptWarmthDb = read(60);
+    p.sculptPresenceDb = read(61);
+    p.sculptBreathiness = read(62);
+    p.sculptDepthDb = read(63);
+    p.sculptResonanceDb = read(64);
+    p.sculptCharacter = read(65);
+    p.transducerModel = discrete(read(66), 2);
+    p.transducerMix = read(67);
     return p;
+}
+} // namespace
+darkvoice::EngineParameters DarkVoiceProcessor::snapshot() const noexcept {
+    return readSound([this](std::size_t i) { return raw_[i]->load(std::memory_order_relaxed); },
+                     hostTempoBpm());
+}
+darkvoice::EngineParameters
+DarkVoiceProcessor::previewSound(const darkvoice::PresetValues &values) const {
+    // PresetBank validates and migrates values before publishing them. Bypass is host-only.
+    return readSound(
+        [&values](std::size_t i) {
+            const auto id = darkvoice::parameterSchema[i].id;
+            return std::string_view(id) == "bypass" ? 0.f : values.at(id);
+        },
+        hostTempoBpm());
 }
 void DarkVoiceProcessor::prepareToPlay(double rate, int maxFrames) {
     preview_.release();

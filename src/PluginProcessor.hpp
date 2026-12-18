@@ -75,6 +75,7 @@ class DarkVoiceProcessor final : public juce::AudioProcessor {
         return mode < 0 ? std::nullopt : std::optional{static_cast<darkvoice::QualityMode>(mode)};
     }
     darkvoice::PresetValues snapshotPresetValues() const;
+    darkvoice::EngineParameters previewSound(const darkvoice::PresetValues &) const;
     bool applyPreset(const darkvoice::PresetValues &);
     float dryPitchHz() const noexcept {
         return dryAnalysis_.frequencyHz();

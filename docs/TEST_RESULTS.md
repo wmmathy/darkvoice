@@ -1161,3 +1161,11 @@ Microphone, listening quality and DAW qualification remain unverified.
 Found a stale six-sound message for 15 factory presets and an initial numeric
 model display. Count factory entries, refresh discrete text on initialization
 and check the count in GUI smoke. These changes require a fresh build.
+
+## Preset audition development
+
+Windows LLVM Release preview renderer and player passed 2/2. All four PCM
+assets passed metadata and hash checks. The local negative symlink fixture
+requires a Windows privilege unavailable here. Keep the Linux self-test.
+Offline transcription identified both complete verses. This checks content,
+not subjective sound quality. Linked GUI and product checks pending.
