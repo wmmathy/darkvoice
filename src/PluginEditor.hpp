@@ -33,6 +33,7 @@ class DarkVoiceEditor final : public juce::AudioProcessorEditor, private juce::T
     void chooseExport();
     DarkVoiceProcessor &processor_;
     DarkVoiceLookAndFeel look_;
+    juce::TooltipWindow help_{this, 550};
     juce::TabbedComponent tabs_{juce::TabbedButtonBar::TabsAtLeft};
     std::array<juce::Component, 14> pages_;
     std::array<juce::Slider, 67> sliders_;

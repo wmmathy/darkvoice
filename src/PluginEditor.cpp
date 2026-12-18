@@ -382,6 +382,7 @@ DarkVoiceEditor::DarkVoiceEditor(DarkVoiceProcessor &p, juce::File root)
     import_.onClick = [this] { chooseImport(); };
     export_.onClick = [this] { chooseExport(); };
     const auto result = bank_.refresh();
+    preview_.setTooltip("Compare dry and processed samples without changing your live preset.");
     addAndMakeVisible(preview_);
     preview_.onClick = [this] {
         if (previewWindow_) {
