@@ -1146,3 +1146,18 @@ Run 50269713518 built all three products. Preview service, analysis worker
 and presets passed. Linked state/audio crashed after 3.90 s. Its five-processor
 fixture alone requires over 960 KiB for analyzer arrays. Reserve 8 MiB for
 this MSVC test executable only and rerun the full linked suite.
+
+## Windows x64 manual session — 2026-12-18
+
+Run 50270812766 (ddef43f) passed all four MSVC linked tests and editor smoke.
+Verified both archives and all three PE machine headers (8664). Launched the
+extracted Studio app. Input started muted. All 14 compact tabs fit. Switched
+Telephone, Megaphone, Radio and back at zero mix. Male high-pass playback
+advanced through a dry toggle. Female singing with Radio entered playback
+and Stop reset progress. Closing left Live, the selected factory preset and
+Telephone at zero mix intact. These are visual playback checks only.
+Microphone, listening quality and DAW qualification remain unverified.
+
+Found a stale six-sound message for 15 factory presets and an initial numeric
+model display. Count factory entries, refresh discrete text on initialization
+and check the count in GUI smoke. These changes require a fresh build.

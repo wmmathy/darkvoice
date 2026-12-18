@@ -297,6 +297,8 @@ DarkVoiceEditor::DarkVoiceEditor(DarkVoiceProcessor &p, juce::File root)
         return juce::String(value < .5 ? "Tape" : "Tube");
     };
     sliders_[54].setTextBoxStyle(juce::Slider::TextBoxRight, true, 110, 28);
+    for (auto index : {37, 43, 49, 54, 65})
+        sliders_[index].updateText();
     quality_.setName("Processing quality");
     quality_.addItem("Live", 1);
     quality_.addItem("Studio", 2);
@@ -408,7 +410,11 @@ DarkVoiceEditor::DarkVoiceEditor(DarkVoiceProcessor &p, juce::File root)
         previewWindow_->setVisible(true);
     };
     refreshPresets();
-    showResult(result, "6 factory sounds / Save as creates a user copy");
+    const auto &presets = bank_.presets();
+    const auto count = std::count_if(presets.begin(), presets.end(),
+                                     [](const auto &preset) { return preset.factory; });
+    showResult(result, juce::String(static_cast<int>(count)) +
+                           " factory sounds / Save as creates a user copy");
     setResizable(true, true);
     setResizeLimits(900, 680, 1200, 1000);
     const auto *display = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay();

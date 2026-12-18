@@ -27,12 +27,11 @@ jobs:
       - name: Exercise editor
         run: ./build/win/Release/darkvoice_gui_smoke.exe editor.png preview.png
       - name: Assemble unsigned beta
-        run: ./tools/windows-beta.ps1
+        run: |
+          ./tools/windows-beta.ps1
+          Copy-Item editor.png,preview.png build/dist/
       - uses: actions/upload-artifact@v4
         with:
           name: DarkVoice-Windows-x64-unsigned
-          path: |
-            build/dist/*
-            editor.png
-            preview.png
+          path: build/dist/*
           if-no-files-found: error

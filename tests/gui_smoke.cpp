@@ -45,6 +45,12 @@ int main(int argc, char **argv) {
         std::vector<juce::Component *> components;
         std::set<juce::Component *> visited;
         collect(*editor, components, visited);
+        bool factoryCount = false;
+        for (auto *component : components)
+            if (auto *label = dynamic_cast<juce::Label *>(component))
+                factoryCount |= label->getText().startsWith("15 factory sounds /");
+        if (!factoryCount)
+            return 56;
         editor->setSize(900, 680);
         for (auto *component : components) {
             if (auto *tabs = dynamic_cast<juce::TabbedComponent *>(component)) {
