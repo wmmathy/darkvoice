@@ -40,11 +40,23 @@ int main(int argc, char **argv) {
         }
 #endif
         std::unique_ptr<juce::AudioProcessorEditor> editor(new DarkVoiceEditor(processor, root));
-        if (!editor || editor->getWidth() < 900 || editor->getHeight() < 780)
+        if (!editor || editor->getWidth() < 900 || editor->getHeight() < 680)
             return 1;
         std::vector<juce::Component *> components;
         std::set<juce::Component *> visited;
         collect(*editor, components, visited);
+        editor->setSize(900, 680);
+        for (auto *component : components) {
+            if (auto *tabs = dynamic_cast<juce::TabbedComponent *>(component)) {
+                for (int i = 0; i < 14; ++i) {
+                    const auto *tab = tabs->getTabbedButtonBar().getTabButton(i);
+                    if (!tab || !tab->isVisible() || tab->getHeight() < 30 ||
+                        tab->getBottom() > tabs->getHeight())
+                        return 55;
+                }
+            }
+        }
+        editor->setSize(900, 780);
         int controls = 0;
         juce::Slider *input = nullptr;
         juce::ToggleButton *bypass = nullptr;

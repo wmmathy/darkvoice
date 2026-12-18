@@ -164,9 +164,9 @@ struct Channel {
         constexpr std::array<double, 4> hallWeights{.40, .30, .20, .10};
         double roomEarly = 0, hallEarly = 0;
         for (std::size_t i = 0; i < roomTimes.size(); ++i)
-            roomEarly += roomWeights[i] * earlyRoom.tap(roomTimes[i]);
+            roomEarly += roomWeights[i] * earlyRoom.tap(static_cast<double>(roomTimes[i]));
         for (std::size_t i = 0; i < hallTimes.size(); ++i)
-            hallEarly += hallWeights[i] * earlyHall.tap(hallTimes[i]);
+            hallEarly += hallWeights[i] * earlyHall.tap(static_cast<double>(hallTimes[i]));
         earlyRoom.advance();
         earlyHall.advance();
         const double roomLate = room.process(x, gain, {1, -1, 1, -1});
