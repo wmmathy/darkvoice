@@ -433,6 +433,15 @@ std::vector<Preset> factories() {
          {"doublerVariationMs", 2.7f},
          {"doublerRateHz", .45f},
          {"doublerMix", .28f}});
+    // A separate factory ID preserves the original and any imported user copy.
+    auto wide = presets.back();
+    wide.id = "factory-double-tracked-rock-wide";
+    wide.name = "Double Tracked Rock Wide";
+    wide.values["doublerSeparationMs"] = 29;
+    wide.values["doublerVariationMs"] = 5;
+    wide.values["doublerRateHz"] = .9f;
+    wide.values["doublerMix"] = .48f;
+    presets.push_back(std::move(wide));
     return presets;
 }
 juce::Result readFavorites(const juce::File &directory, std::set<std::string> &ids) {

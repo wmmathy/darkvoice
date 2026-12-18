@@ -1595,3 +1595,16 @@ Singing uses the full original mono PCM verse, scaled on the worker to 0.6
 peak before processing. The renderer accepts up to 12 seconds of source and
 3 seconds of tail within a 16 second clip bound. Shared dry/wet protection,
 generation cancellation and bounded audio-thread playback remain in effect.
+
+## Synchronized preset comparison v1
+
+The original 15 presets retain all values. The new factory-double-tracked-rock-wide
+uses 29 ms separation, 5 ms variation, 0.90 Hz and 0.48 mix. No parameter,
+automation or persistence schema changes. The worker snapshots two presets
+in one request, renders identical source and tail lengths, then attenuates
+the higher-energy side to match RMS across channels over the source interval.
+If either side is at or below -120 dBFS RMS, retain both gains to avoid muting
+the other side. The existing aligned playback pair carries A in processed and
+B in dry for comparison mode only. Neither partial nor stale pairs publish.
+The callback uses the existing crossfade and cursor without new allocations.
+This is RMS matching, not perceptual loudness normalization.

@@ -87,7 +87,7 @@ void basicPersistence() {
     TemporaryDirectory temp;
     darkvoice::PresetBank bank(temp.file.getChildFile("library"));
     good(bank.refresh(), "Empty library refresh");
-    require(bank.presets().size() == 15, "Fifteen factory sounds expected");
+    require(bank.presets().size() == 16, "Sixteen factory sounds expected");
     std::set<std::string> factorySnapshots;
     for (const auto &preset : bank.presets()) {
         require(preset.factory && !preset.favorite, "Factory flags");
@@ -103,7 +103,8 @@ void basicPersistence() {
         }
         require(preset.values.size() == 67 && !preset.values.contains("bypass"),
                 "Preset excludes bypass");
-        if (preset.id != "factory-double-tracked-rock")
+        if (preset.id != "factory-double-tracked-rock" &&
+            preset.id != "factory-double-tracked-rock-wide")
             for (std::size_t i = 46; i < darkvoice::parameterSchema.size(); ++i) {
                 const auto &spec = darkvoice::parameterSchema[i];
                 require(preset.values.at(spec.id) == spec.defaultValue,
@@ -113,11 +114,11 @@ void basicPersistence() {
             const auto &spec = darkvoice::parameterSchema[i];
             require(
                 preset.values.at(spec.id) == spec.defaultValue,
-                "All fifteen factories keep all thirteen Space/Colour/tone/breath fields neutral");
+                "All sixteen factories keep all thirteen Space/Colour/tone/breath fields neutral");
         }
         factorySnapshots.insert(jsonFor(preset.values).toStdString());
     }
-    require(factorySnapshots.size() == 15, "Factory settings must actually differ");
+    require(factorySnapshots.size() == 16, "Factory settings must actually differ");
     const std::map<std::string, std::uint64_t> priorFactoryFingerprints{
         {"factory-dark-synth", 8960626116177314993ULL},
         {"factory-industrial-bass", 11621749232851812955ULL},
@@ -146,6 +147,19 @@ void basicPersistence() {
                 doubled->values.at("doublerMix") > 0 &&
                 doubled->values.at("doublerVariationMs") > 0,
             "Double Tracked Rock uses real simulated ADT");
+    require(doubled->values.at("doublerMix") == .28f &&
+                doubled->values.at("doublerSeparationMs") == 21 &&
+                doubled->values.at("doublerRateHz") == .45f &&
+                doubled->values.at("doublerVariationMs") == 2.7f,
+            "Original double tracking is unchanged");
+    auto expectedWide = doubled->values;
+    expectedWide["doublerSeparationMs"] = 29;
+    expectedWide["doublerVariationMs"] = 5;
+    expectedWide["doublerRateHz"] = .9f;
+    expectedWide["doublerMix"] = .48f;
+    const auto *wide = bank.find("factory-double-tracked-rock-wide");
+    require(wide && wide->values == expectedWide && wide->name == "Double Tracked Rock Wide",
+            "Wide changes only the four doubler settings");
     const auto factory = bank.presets().front().id;
     require(bank.rename(factory, "Changed").failed(), "Cannot rename factory");
     good(bank.setFavorite(factory, true), "Favorite factory");
@@ -882,7 +896,7 @@ void malformedAndMigration() {
     const auto broken = temp.file.getChildFile("bank").getChildFile("broken.json");
     write(broken, "broken");
     require(bank.refresh().failed(), "Refresh reports malformed local file");
-    require(bank.find(id) != nullptr && bank.presets().size() == 20,
+    require(bank.find(id) != nullptr && bank.presets().size() == 21,
             "Refresh retains valid files and factories");
     require(broken.loadFileAsString() == "broken", "Malformed user file preserved");
     const auto favorites = temp.file.getChildFile("bank").getChildFile(".favorites.json");
@@ -1025,7 +1039,7 @@ void hostilePathsAndLimits() {
                                     userLink.getFullPathName().toStdString());
     require(bank.rename(uuid, "Changed").failed(), "Reject symlink user rename");
     require(bank.refresh().failed(), "Refresh reports symlink user file");
-    require(bank.presets().size() == 15, "Symlink preset not loaded");
+    require(bank.presets().size() == 16, "Symlink preset not loaded");
     const auto capped = temp.file.getChildFile("capped");
     good(capped.createDirectory(), "Cap fixture root");
     for (int i = 0; i < 512; ++i)

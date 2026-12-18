@@ -407,6 +407,7 @@ DarkVoiceEditor::DarkVoiceEditor(DarkVoiceProcessor &p, juce::File root)
             }
             darkvoice::EffectPreviewService &service_;
         };
+        previewWindow_.reset();
         previewWindow_ = std::make_unique<PreviewWindow>(processor_, bank_, selectedId());
         previewWindow_->setVisible(true);
     };

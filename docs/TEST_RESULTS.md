@@ -1169,3 +1169,12 @@ assets passed metadata and hash checks. The local negative symlink fixture
 requires a Windows privilege unavailable here. Keep the Linux self-test.
 Offline transcription identified both complete verses. This checks content,
 not subjective sound quality. Linked GUI and product checks pending.
+
+## Preset comparison
+
+Prior Windows run 50278288866 passed on 55a2afc. The user confirmed the
+prior checkpoint without specifying individual hosts or devices. No DAW
+certification inferred. In the new working tree, Windows LLVM Release CTest
+passed the renderer, player and doubler suites (3/3). Paired tests cover
+mono and stereo at four rates, matched energy, channel data after swapping
+presets, and rejection of an invalid second render. New linked CI pending.

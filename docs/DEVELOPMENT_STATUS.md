@@ -1056,3 +1056,11 @@ from automated tests. No release or merge is implied by workflow artifacts.
 Whole preset and Single effect modes share the preview worker. Factory and
 saved user presets are available without applying them. The original VocalSet
 song takes replace both vowel samples. Windows validation is pending.
+
+## Windows comparison update
+
+The user reported verification of the previous beta and doubler work.
+PRs 47, 49 and 50 passed the four PR workflows at c11a634, 116dc3a and
+55a2afc respectively. Independent integration review remains outstanding.
+Added a separate Wide factory sound and synchronized Compare A/B mode.
+No unqualified pitch, formant or harmony algorithms are exposed.

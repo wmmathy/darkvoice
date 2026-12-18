@@ -22,12 +22,24 @@ at the same position. Single effect keeps the 30 individual demonstrations.
 Reopen the window to pick up saved or renamed presets. Use Load in the main
 editor only when you want to apply the sound. Previews use the host output.
 
+## Switch between two presets
+
+Select Double Tracked Rock, open Preview sound, and switch Whole preset to
+Compare A/B. The second slot defaults to Double Tracked Rock Wide. Select
+Singing, press Play and wait for both renders. Click Listen A and Listen B
+during the same verse. The player keeps its position. Both sides use the same
+take and the louder render is attenuated to match the quieter one's RMS.
+This affects previews only. Use Whole preset for normal gain and dry comparison.
+If you imported the earlier Wide JSON, its user copy can coexist with the
+factory version. Comparing those identical settings should sound the same.
+
 ## Manual test record
 
 Record revision, Windows version, scaling, device, host/version, sample rate, buffer, steps and pass/fail/blocked per check. Stop playback on feedback or excessive levels.
 
 - [ ] Launch and reopen Studio. Check device selection, input mute, bypass, meters and dry pitch with a steady note.
 - [ ] At 100% and 125% scaling, resize, visit every tab, hover controls, type a value and check keyboard focus and readable units.
+- [ ] Switch A/B mid-word on both voices. Check that the song continues and that closing the window leaves the live preset unchanged.
 - [ ] Compare two factory presets and one saved user preset with the same singer. Check Previous, Next, dry comparison, stopping and the unchanged live preset.
 - [ ] Play male and female speech and singing. Compare dry and processed examples including Telephone, Megaphone and Radio. Stop, close and reopen preview. Verify live controls, quality and preset stay unchanged.
 - [ ] Sweep each effect mix from neutral and back. Check Character on both sides of zero, Colour, dynamics, EQ, modulation, delay and reverb. Listen for clicks, dropouts, clipped tails and level jumps.

@@ -1,5 +1,10 @@
 # Changelog
 
+## Synchronized comparisons
+
+- Switch between two presets at the same playback position with RMS matching.
+- Add Double Tracked Rock Wide without changing the original preset.
+
 ## Whole preset audition
 
 - Compare factory and saved presets without changing live parameters.

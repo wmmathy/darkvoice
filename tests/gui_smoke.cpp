@@ -48,7 +48,7 @@ int main(int argc, char **argv) {
         bool factoryCount = false;
         for (auto *component : components)
             if (auto *label = dynamic_cast<juce::Label *>(component))
-                factoryCount |= label->getText().startsWith("15 factory sounds /");
+                factoryCount |= label->getText().startsWith("16 factory sounds /");
         if (!factoryCount)
             return 56;
         editor->setSize(900, 680);
@@ -455,7 +455,7 @@ int main(int argc, char **argv) {
         processor.getStateInformation(previewBefore);
         if (!previewMode || !previewPreset || !nextSound || previewMode->getSelectedId() != 1 ||
             !previewPreset->getText().contains("Industrial Bass") ||
-            previewPreset->getNumItems() != 15)
+            previewPreset->getNumItems() != 16)
             return 57;
         nextSound->onClick();
         if (previewPreset->getText().contains("Industrial Bass") ||
@@ -524,6 +524,65 @@ int main(int argc, char **argv) {
                     return 47;
             }
         }
+        juce::ComboBox *other = nullptr, *source = nullptr;
+        juce::TextButton *listenA = nullptr, *listenB = nullptr;
+        for (auto *child : previewComponents) {
+            if (auto *box = dynamic_cast<juce::ComboBox *>(child)) {
+                if (box->getName() == "Preview preset B")
+                    other = box;
+                if (box->getName() == "Preview source")
+                    source = box;
+            }
+            if (auto *button = dynamic_cast<juce::TextButton *>(child)) {
+                if (button->getButtonText() == "Listen A")
+                    listenA = button;
+                if (button->getButtonText() == "Listen B")
+                    listenB = button;
+            }
+        }
+        if (!other || !listenA || !listenB || !source)
+            return 60;
+        previewMode->setSelectedId(3, juce::sendNotificationSync);
+        if (!other->isVisible() || !other->getText().contains("Double Tracked Rock Wide") ||
+            processed->isVisible() || effect->isVisible())
+            return 61;
+        previewPreset->setSelectedId(other->getSelectedId(), juce::sendNotificationSync);
+        if (play->isEnabled())
+            return 62;
+        for (int i = 0; i < previewPreset->getNumItems(); ++i)
+            if (previewPreset->getItemText(i).startsWith("Double Tracked Rock  [factory]"))
+                previewPreset->setSelectedItemIndex(i, juce::sendNotificationSync);
+        source->setSelectedId(2, juce::sendNotificationSync);
+        if (!play->isEnabled() || !listenA->getToggleState())
+            return 63;
+        play->onClick();
+        juce::AudioBuffer<float> pairAudio(2, 512);
+        juce::MidiBuffer pairMidi;
+        const auto limit = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+        while (processor.effectPreview().status().state != darkvoice::PreviewState::Playing) {
+            if (std::chrono::steady_clock::now() > limit)
+                return 64;
+            pairAudio.clear();
+            processor.processBlock(pairAudio, pairMidi);
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        const auto position = processor.effectPreview().status().positionFrames;
+        listenB->onClick();
+        pairAudio.clear();
+        processor.processBlock(pairAudio, pairMidi);
+        const auto switched = processor.effectPreview().status();
+        if (switched.processed || switched.positionFrames != position + 512 ||
+            !listenB->getToggleState())
+            return 65;
+        listenA->onClick();
+        if (!processor.effectPreview().status().processed || listenB->getToggleState())
+            return 66;
+        stop->onClick();
+        for (int i = 0; i < 32; ++i) {
+            pairAudio.clear();
+            processor.processBlock(pairAudio, pairMidi);
+        }
+        source->setSelectedId(3, juce::sendNotificationSync);
         if (argc > 2) {
             // Let the progress bar's own timer observe the stopped playback
             // before capturing; audio above deliberately runs faster than wall time.

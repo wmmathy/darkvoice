@@ -79,6 +79,7 @@ struct EffectPreviewService::Impl {
     struct Job {
         PreviewRequest request;
         PreviewDefinition definition;
+        std::optional<EngineParameters> comparison;
     };
     std::optional<Job> pending;
     PreviewRequest current;
@@ -120,6 +121,7 @@ struct EffectPreviewService::Impl {
         for (;;) {
             PreviewRequest request;
             PreviewDefinition definition;
+            std::optional<EngineParameters> comparison;
             {
                 std::unique_lock lock(mutex);
                 condition.wait(lock, [&] { return quitting || pending.has_value(); });
@@ -127,6 +129,7 @@ struct EffectPreviewService::Impl {
                     return;
                 request = pending->request;
                 definition = pending->definition;
+                comparison = pending->comparison;
                 pending.reset();
             }
             workingGeneration.store(request.generation);
@@ -158,8 +161,9 @@ struct EffectPreviewService::Impl {
                 failure = decode(request, source);
                 if (failure == PreviewError::None &&
                     exchange.renderGeneration.load() == request.generation)
-                    result = renderPreview(definition, source, request, exchange.renderGeneration,
-                                           slot.clip, progress);
+                    result =
+                        renderPreview(definition, source, request, exchange.renderGeneration,
+                                      slot.clip, progress, comparison ? &*comparison : nullptr);
                 if (failure == PreviewError::None && result != PreviewRenderResult::Success &&
                     result != PreviewRenderResult::Cancelled)
                     failure = PreviewError::RenderFailure;
@@ -215,13 +219,15 @@ bool EffectPreviewService::request(PreviewEffectId id, PreviewVoice voice, Previ
     return definition && enqueue(*definition, voice, kind);
 }
 bool EffectPreviewService::requestPreset(const EngineParameters &sound, PreviewVoice voice,
-                                         PreviewSampleKind kind) {
+                                         PreviewSampleKind kind,
+                                         std::optional<EngineParameters> comparison) {
     return enqueue({presetPreviewId, "Whole preset", sound, PreviewSampleKind::Singing, false,
                     maximumPreviewTailSeconds},
-                   voice, kind);
+                   voice, kind, comparison);
 }
 bool EffectPreviewService::enqueue(const PreviewDefinition &definition, PreviewVoice voice,
-                                   PreviewSampleKind kind) {
+                                   PreviewSampleKind kind,
+                                   std::optional<EngineParameters> comparison) {
     std::lock_guard lock(impl_->mutex);
     if (!validPreviewVoice(voice) || !validPreviewSampleKind(kind))
         return false;
@@ -237,7 +243,7 @@ bool EffectPreviewService::enqueue(const PreviewDefinition &definition, PreviewV
         }
     }
     impl_->current = {definition.id, voice, kind, impl_->format, ++impl_->serial};
-    impl_->pending = Impl::Job{impl_->current, definition};
+    impl_->pending = Impl::Job{impl_->current, definition, comparison};
     impl_->error = PreviewError::None;
     impl_->exchange.renderGeneration.store(impl_->serial);
     impl_->exchange.requestedGeneration.store(impl_->serial);

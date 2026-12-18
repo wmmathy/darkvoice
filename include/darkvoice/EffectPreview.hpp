@@ -72,5 +72,6 @@ const PreviewDefinition *previewDefinition(PreviewEffectId) noexcept;
 PreviewRenderResult renderPreview(const PreviewDefinition &, std::span<const float> source,
                                   const PreviewRequest &,
                                   const std::atomic<std::uint64_t> &renderGeneration, PreviewClip &,
-                                  std::atomic<unsigned> &progress) noexcept;
+                                  std::atomic<unsigned> &progress,
+                                  const EngineParameters *comparison = nullptr) noexcept;
 } // namespace darkvoice

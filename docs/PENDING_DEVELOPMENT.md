@@ -4,8 +4,8 @@ Scope: authoritative PRODUCT_SPECIFICATION.md. This is an implementation backlog
 not a claim that the complete suite is delivered. Check DEVELOPMENT_STATUS.md and
 TEST_RESULTS.md for revision-specific evidence. Public repository/default main are
 verified; Actions executes again. Actual DAW/listening qualification remains unrun.
-User postpones manual qualification until feature implementation is complete; it
-must not pause independent development or be misreported as passed.
+Manual checks are enabled. The user verified the prior Windows checkpoint.
+Record new builds and DAW-specific checks separately.
 
 ## Current foundation and review queue
 
