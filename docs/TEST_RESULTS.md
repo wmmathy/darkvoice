@@ -732,3 +732,15 @@ exactly across 43,212 frame records and all original summaries.
 The windows overlap and are not independent trials. These results cover a
 fixed synthetic family. They do not establish pitch accuracy in real voices,
 robustness to interference, or any result for a pitch-processing backend.
+
+### Held-out interference and masking
+
+After freezing protocol 1, tested a stationary 300 Hz target with a 1200 Hz
+carrier at both rates. All 559 windows per case remained ambiguous under v2.
+A 2% 300 Hz component gave support throughout, but an unrelated 2% 303 Hz
+tone gave the same result. Seed-42 Gaussian noise at 2% standard deviation
+eliminated support even with the true 300 Hz component present. Carrier alone
+and carrier with only noise gave zero supported windows. The new regression
+preserves both limitations explicitly. The supplemental measurement cannot
+resolve these cases or replace the v2 gate. Keep backend evaluation blocked.
+The expanded Windows regression suite passed 12 tests in 91.444 seconds.

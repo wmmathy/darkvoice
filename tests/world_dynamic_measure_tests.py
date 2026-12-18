@@ -94,6 +94,29 @@ class CalibrationTests(unittest.TestCase):
             self.assertEqual((group['ambiguous'], group['errors']), (1, 1))
         self.assertEqual(m.odd_audit({}, [], [])['status'], 'failed')
 
+    def test_odd_support_limitations(self):
+        # Held-out counterexamples. Keep the v2 block even with apparent support.
+        for rate in (48000, 96000):
+            time = np.arange(3 * rate) / rate
+            target = np.full(time.size, 300.)
+            carrier = np.sin(2 * np.pi * 1200 * time)
+            fundamental = .02 * np.sin(2 * np.pi * 300 * time)
+            nearby = .02 * np.sin(2 * np.pi * 303 * time)
+            noise = .02 * np.random.default_rng(42).standard_normal(len(time))
+            for name, extra, supported in [('pure fourth', 0., 0),
+                                           ('weak fundamental', fundamental, 559),
+                                           ('nearby interference', nearby, 559),
+                                           ('noise', noise, 0),
+                                           ('masked fundamental', fundamental + noise, 0)]:
+                with self.subTest(rate=rate, control=name):
+                    result = m.output_metrics(.1 * (carrier + extra), rate, target,
+                                              np.ones_like(time))
+                    rows = result['frames']
+                    self.assertEqual(sum(row['octave_ambiguous'] for row in rows), 559)
+                    self.assertEqual(sum(row['odd_support']['supported'] for row in rows),
+                                     supported)
+                    self.assertFalse(m.all_gates(result))
+
     def test_correct_dynamic_controls(self):
         for rate in (48000, 96000):
             for fixture in ('vibrato', 'rising', 'falling'):
