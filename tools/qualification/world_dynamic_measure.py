@@ -160,6 +160,49 @@ def sequence_silence_metrics(output, rate, silence, reference_voiced_rms):
                       'silence_level': db is not None and db <= -60}}
 
 
+# Supplemental diagnostic only. Never feed this back into v1 or v2 gates.
+ODD_RMS_MIN = .01
+ODD_COHERENCE_MIN = .95
+HALF_WEIGHTS = np.array([1., -5., 10., -10., 5., -1.]) / 32
+
+
+def odd_support(window):
+    """Compare two non-overlapping alternating half-cycle estimates."""
+    blocks = window.reshape(2, 6, PHASE_SAMPLES // 2)
+    residual = np.sum(blocks * HALF_WEIGHTS[None, :, None], axis=1)
+    strength = np.sqrt(np.mean(residual**2, axis=1))
+    original = np.sqrt(np.mean(blocks**2, axis=(1, 2)))
+    ratios = np.divide(strength, original, out=np.zeros(2), where=original > 0)
+    scale = strength[0] * strength[1]
+    coherence = (float(np.clip(np.mean(residual[0] * residual[1]) / scale, -1, 1))
+                 if scale > 0 else 0.)
+    return {'relative_rms': ratios.tolist(), 'coherence': coherence,
+            'supported': bool(np.min(ratios) >= ODD_RMS_MIN and coherence >= ODD_COHERENCE_MIN)}
+
+
+def odd_audit(reports, correct_names, wrong_names):
+    """Count evidence in v2-ambiguous windows without changing their status."""
+    groups = {'correct': correct_names,
+              'wrong': [k for k in wrong_names if k.endswith(('_octave_high', '_even_only'))]}
+    summary = {}
+    for kind, names in groups.items():
+        counts = {}
+        for name in names:
+            frames = [row['odd_support'] for row in reports[name]['frames']
+                      if row['octave_ambiguous']]
+            counts[name] = {'ambiguous': len(frames),
+                            'supported': sum(row['supported'] for row in frames)}
+        total = sum(row['ambiguous'] for row in counts.values())
+        supported = sum(row['supported'] for row in counts.values())
+        summary[kind] = {'controls': counts, 'ambiguous': total, 'supported': supported,
+                         'errors': total - supported if kind == 'correct' else supported}
+    covered = all(group['ambiguous'] for group in summary.values())
+    passed = covered and not any(group['errors'] for group in summary.values())
+    return {'status': 'passed' if passed else 'failed', 'groups': summary,
+            'minimum_relative_rms': ODD_RMS_MIN, 'minimum_coherence': ODD_COHERENCE_MIN,
+            'scope': 'diagnostic only; v2 ambiguity remains blocking'}
+
+
 def output_metrics(signal, rate, target_f0, voiced, envelope_hz=1200.):
     signal, f0, voiced = validate(signal, rate, target_f0, voiced)
     if not np.isfinite(envelope_hz) or not 0 < envelope_hz < rate / 2:
@@ -216,6 +259,7 @@ def output_metrics(signal, rate, target_f0, voiced, envelope_hz=1200.):
                      'octave_ambiguous': bool(scores[13] > .8 and half_correlation >= HALF_CYCLE_AMBIGUITY),
                      'cents': cents, 'search_endpoint': best in (0, len(scores)-1),
                      'odd_energy_fraction': odd,
+                     'odd_support': odd_support(a),
                      'envelope_hz': float(measured_envelope),
                      'envelope_resolvable': bool(resolvable),
                      'envelope_error': float(abs(measured_envelope / envelope_hz - 1))})
@@ -534,6 +578,7 @@ def self_test():
             'v2_calibration': {'status': 'passed' if passed else 'failed',
                                'correct_controls_failing_or_ambiguous': correct_failures,
                                'wrong_controls_false_passing': v2_false_passes},
+            'odd_support_audit': odd_audit(reports, correct_names, wrong_names),
             'energy_boundary_metric': energy_boundary_calibration(),
             'scope': 'analyzer calibration only; no backend was run'}
 

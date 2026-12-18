@@ -709,3 +709,38 @@ Production source did not change for those negative controls. Formatting/static/
 tracked scans and native validation remain required before normal merge. Core
 only: no new product parameter or host routing is delivered in this increment.
 Manual host/microphone/listening qualification remains deferred.
+
+## Offline odd harmonic diagnostic, protocol 1
+
+Windows x64, Python 3.12.10, NumPy 2.2.6, OPENBLAS_NUM_THREADS=1.
+Baseline b3b434a passed 9 regression tests. The new suite passed 11 in
+91.776 s. Run python -B tests/world_dynamic_measure_tests.py -v to reproduce.
+Both versions of python tools/qualification/world_dynamic_measure.py
+--self-test --output report.json exited 1. That failure is required.
+After removing only the supplemental fields, both parsed reports matched
+exactly across 43,212 frame records and all original summaries.
+
+- V1 still passes four incorrect vibrato controls. V2 rejects every negative
+  control but flags correct rising and falling octave-up glides at both rates.
+- All 182 flagged correct windows (45 rising and 46 falling per rate) showed
+  support. Minimum relative RMS across halves was 0.01637 and minimum
+  coherence was 0.99104.
+- Zero of 6,708 flagged octave-high and even-only windows showed support.
+  The maximum weaker-half relative RMS was 0.00250. Some attained coherence
+  of 1, so coherence alone is insufficient.
+
+The windows overlap and are not independent trials. These results cover a
+fixed synthetic family. They do not establish pitch accuracy in real voices,
+robustness to interference, or any result for a pitch-processing backend.
+
+### Held-out interference and masking
+
+After freezing protocol 1, tested a stationary 300 Hz target with a 1200 Hz
+carrier at both rates. All 559 windows per case remained ambiguous under v2.
+A 2% 300 Hz component gave support throughout, but an unrelated 2% 303 Hz
+tone gave the same result. Seed-42 Gaussian noise at 2% standard deviation
+eliminated support even with the true 300 Hz component present. Carrier alone
+and carrier with only noise gave zero supported windows. The new regression
+preserves both limitations explicitly. The supplemental measurement cannot
+resolve these cases or replace the v2 gate. Keep backend evaluation blocked.
+The expanded Windows regression suite passed 12 tests in 91.444 seconds.

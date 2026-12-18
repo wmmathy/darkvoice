@@ -687,3 +687,10 @@ Writer owns four new diagnostic files in world-source-filter worktree only.
 Dependency licence gap is avoided by excluding upstream FFT and authoring own
 shim; not a product integration. Six fixed renders and FFT invariants, all
 failures retained; no quality gate relaxed. Manual testing remains deferred.
+
+## Dynamic octave investigation
+
+The isolated dynamic-audit branch adds a supplemental odd harmonic diagnostic
+and CI regression coverage. No product or backend code changed. V1 and v2
+calibration failures remain blocking. Independent review and new held-out
+controls are needed before considering any revised qualification rule.

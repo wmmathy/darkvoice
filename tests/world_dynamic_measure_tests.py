@@ -71,6 +71,52 @@ def sequence(rate, pitch=0, formant=0):
 
 
 class CalibrationTests(unittest.TestCase):
+    def test_odd_support(self):
+        time = np.arange(6 * m.PHASE_SAMPLES) / m.PHASE_SAMPLES
+        even = np.cos(4 * np.pi * time)
+        odd = np.sin(6 * np.pi * time)
+        for signal in (np.zeros_like(time), even, even * (1 + (time / 6)**4),
+                       even + .005 * odd, even + .1 * odd * np.where(time < 3, 1, -1)):
+            self.assertFalse(m.odd_support(signal)['supported'])
+        for gain in (1., 1e-4, -2.):
+            report = m.odd_support(gain * (even + .02 * odd))
+            self.assertTrue(report['supported'])
+            np.testing.assert_allclose(report['relative_rms'], .02 / np.sqrt(1 + .02**2))
+            self.assertAlmostEqual(report['coherence'], 1.)
+
+    def test_odd_audit_accounting(self):
+        def control(supported):
+            return {'frames': [{'octave_ambiguous': True, 'odd_support': {'supported': supported}}]}
+        cases = {'correct': control(False), 'bad_even_only': control(True)}
+        audit = m.odd_audit(cases, ['correct'], ['bad_even_only'])
+        self.assertEqual(audit['status'], 'failed')
+        for group in audit['groups'].values():
+            self.assertEqual((group['ambiguous'], group['errors']), (1, 1))
+        self.assertEqual(m.odd_audit({}, [], [])['status'], 'failed')
+
+    def test_odd_support_limitations(self):
+        # Held-out counterexamples. Keep the v2 block even with apparent support.
+        for rate in (48000, 96000):
+            time = np.arange(3 * rate) / rate
+            target = np.full(time.size, 300.)
+            carrier = np.sin(2 * np.pi * 1200 * time)
+            fundamental = .02 * np.sin(2 * np.pi * 300 * time)
+            nearby = .02 * np.sin(2 * np.pi * 303 * time)
+            noise = .02 * np.random.default_rng(42).standard_normal(len(time))
+            for name, extra, supported in [('pure fourth', 0., 0),
+                                           ('weak fundamental', fundamental, 559),
+                                           ('nearby interference', nearby, 559),
+                                           ('noise', noise, 0),
+                                           ('masked fundamental', fundamental + noise, 0)]:
+                with self.subTest(rate=rate, control=name):
+                    result = m.output_metrics(.1 * (carrier + extra), rate, target,
+                                              np.ones_like(time))
+                    rows = result['frames']
+                    self.assertEqual(sum(row['octave_ambiguous'] for row in rows), 559)
+                    self.assertEqual(sum(row['odd_support']['supported'] for row in rows),
+                                     supported)
+                    self.assertFalse(m.all_gates(result))
+
     def test_correct_dynamic_controls(self):
         for rate in (48000, 96000):
             for fixture in ('vibrato', 'rising', 'falling'):
@@ -307,6 +353,13 @@ class CalibrationTests(unittest.TestCase):
             self.assertEqual(report['v2_calibration']['status'], 'failed')
             self.assertEqual(len(report['v2_calibration']['correct_controls_failing_or_ambiguous']), 4)
             self.assertEqual(report['v2_calibration']['wrong_controls_false_passing'], [])
+            audit = report['odd_support_audit']
+            self.assertEqual(audit['status'], 'passed')
+            for name, count, supported in [('correct', 182, 182), ('wrong', 6708, 0)]:
+                group = audit['groups'][name]
+                self.assertEqual((group['ambiguous'], group['supported'], group['errors']),
+                                 (count, supported, 0))
+                self.assertEqual(len(group['controls']), 48 if name == 'correct' else 12)
             self.assertEqual(report['energy_boundary_metric']['status'], 'passed')
             energy = report['energy_boundary_metric']
             self.assertEqual((energy['correct_count'], energy['wrong_control_count'],
