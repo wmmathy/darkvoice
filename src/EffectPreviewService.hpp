@@ -1,6 +1,7 @@
 #pragma once
 #include <darkvoice/EffectPreviewPlayer.hpp>
 #include <memory>
+#include <optional>
 #include <string>
 
 namespace darkvoice {
@@ -25,6 +26,7 @@ struct PreviewStatus {
     float level = .5f;
     PreviewFormat format{};
 };
+inline constexpr PreviewEffectId presetPreviewId = 0xfffe;
 class EffectPreviewService {
   public:
     EffectPreviewService();
@@ -34,6 +36,8 @@ class EffectPreviewService {
     bool prepare(const PreviewFormat &) noexcept;
     void release() noexcept;
     bool request(PreviewEffectId, PreviewVoice, PreviewSampleKind);
+    bool requestPreset(const EngineParameters &, PreviewVoice, PreviewSampleKind,
+                       std::optional<EngineParameters> comparison = {});
     void stop() noexcept;
     void setProcessed(bool) noexcept;
     bool setLevel(float) noexcept;
@@ -41,6 +45,8 @@ class EffectPreviewService {
     PreviewProcessResult process(std::span<float *>, std::size_t frames, bool blocked) noexcept;
 
   private:
+    bool enqueue(const PreviewDefinition &, PreviewVoice, PreviewSampleKind,
+                 std::optional<EngineParameters> comparison = {});
     struct Impl;
     std::unique_ptr<Impl> impl_;
 };

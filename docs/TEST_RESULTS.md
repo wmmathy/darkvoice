@@ -1127,3 +1127,54 @@ All44,108 assertions and132 composed routes remain enabled. The engine test
 runtime budget is now1200seconds; a bounded rerun of the unchanged instrumented
 binary is in progress. This does not change DSP limits or claim a callback deadline.
 Existing native jobs already allow45minutes; no CI job limit was relaxed.
+
+## Windows beta preparation — 2026-12-18
+
+PR49 head 116dc3a, Actions job 135905256104, Linux ASan/UBSan passed 28/28.
+Engine regression passed in 726.59 s. The old 600.13 s timeout remains recorded.
+The separate earlier local rerun log was unavailable in the fresh environment.
+
+Windows x64 LLVM-MinGW UCRT Release, CMake 4.5.1 and Ninja, 3807157 with
+portable aligned test storage, passed 28/28 core CTests in 143.17 s using
+ctest --test-dir build/core --output-on-failure --no-tests=error -j 5.
+Separate engine run passed 44,108 checks including 132 zero-error routes.
+JUCE 8.0.6 rejects MinGW. Product builds use MSVC on Windows CI.
+Run 50269367305 failed on C4244. Typed ring resets and explicit tap delay
+conversions address the diagnostics without turning off warnings.
+Packaging layout checked with fixtures only. Manual and host results pending.
+Run 50269713518 built all three products. Preview service, analysis worker
+and presets passed. Linked state/audio crashed after 3.90 s. Its five-processor
+fixture alone requires over 960 KiB for analyzer arrays. Reserve 8 MiB for
+this MSVC test executable only and rerun the full linked suite.
+
+## Windows x64 manual session — 2026-12-18
+
+Run 50270812766 (ddef43f) passed all four MSVC linked tests and editor smoke.
+Verified both archives and all three PE machine headers (8664). Launched the
+extracted Studio app. Input started muted. All 14 compact tabs fit. Switched
+Telephone, Megaphone, Radio and back at zero mix. Male high-pass playback
+advanced through a dry toggle. Female singing with Radio entered playback
+and Stop reset progress. Closing left Live, the selected factory preset and
+Telephone at zero mix intact. These are visual playback checks only.
+Microphone, listening quality and DAW qualification remain unverified.
+
+Found a stale six-sound message for 15 factory presets and an initial numeric
+model display. Count factory entries, refresh discrete text on initialization
+and check the count in GUI smoke. These changes require a fresh build.
+
+## Preset audition development
+
+Windows LLVM Release preview renderer and player passed 2/2. All four PCM
+assets passed metadata and hash checks. The local negative symlink fixture
+requires a Windows privilege unavailable here. Keep the Linux self-test.
+Offline transcription identified both complete verses. This checks content,
+not subjective sound quality. Linked GUI and product checks pending.
+
+## Preset comparison
+
+Prior Windows run 50278288866 passed on 55a2afc. The user confirmed the
+prior checkpoint without specifying individual hosts or devices. No DAW
+certification inferred. In the new working tree, Windows LLVM Release CTest
+passed the renderer, player and doubler suites (3/3). Paired tests cover
+mono and stereo at four rates, matched energy, channel data after swapping
+presets, and rejection of an invalid second render. New linked CI pending.

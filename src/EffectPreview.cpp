@@ -153,11 +153,12 @@ const PreviewDefinition *previewDefinition(PreviewEffectId id) noexcept {
             return &d;
     return nullptr;
 }
-PreviewRenderResult renderPreview(const PreviewDefinition &definition,
-                                  std::span<const float> source, const PreviewRequest &request,
-                                  const std::atomic<std::uint64_t> &generation, PreviewClip &output,
-                                  std::atomic<unsigned> &progress) noexcept {
-    progress.store(0, std::memory_order_relaxed);
+static PreviewRenderResult renderOne(const PreviewDefinition &definition,
+                                     std::span<const float> source, const PreviewRequest &request,
+                                     const std::atomic<std::uint64_t> &generation,
+                                     PreviewClip &output, std::atomic<unsigned> &progress,
+                                     unsigned start, unsigned span) noexcept {
+    progress.store(start, std::memory_order_relaxed);
     const auto cancelled = [&] {
         return generation.load(std::memory_order_acquire) != request.generation;
     };
@@ -226,8 +227,9 @@ PreviewRenderResult renderPreview(const PreviewDefinition &definition,
                 return PreviewRenderResult::EngineFailure;
             progress.store(
                 static_cast<unsigned>(
-                    99 * (offset + std::min(std::size_t{512}, frames + latency - offset)) /
-                    (frames + latency)),
+                    start + (span - 1) *
+                                (offset + std::min(std::size_t{512}, frames + latency - offset)) /
+                                (frames + latency)),
                 std::memory_order_relaxed);
         }
         double peak = 0;
@@ -249,12 +251,51 @@ PreviewRenderResult renderPreview(const PreviewDefinition &definition,
         if (cancelled())
             return PreviewRenderResult::Cancelled;
         output = std::move(clip);
-        progress.store(100, std::memory_order_release);
+        progress.store(start + span, std::memory_order_release);
         return PreviewRenderResult::Success;
     } catch (const std::bad_alloc &) {
         return PreviewRenderResult::AllocationFailure;
     } catch (...) {
         return PreviewRenderResult::EngineFailure;
     }
+}
+PreviewRenderResult renderPreview(const PreviewDefinition &definition,
+                                  std::span<const float> source, const PreviewRequest &request,
+                                  const std::atomic<std::uint64_t> &generation, PreviewClip &output,
+                                  std::atomic<unsigned> &progress,
+                                  const EngineParameters *comparison) noexcept {
+    if (!comparison)
+        return renderOne(definition, source, request, generation, output, progress, 0, 100);
+    // Reuse the two aligned playback buffers. Processed selects A, dry selects B.
+    PreviewClip a, b;
+    auto result = renderOne(definition, source, request, generation, a, progress, 0, 49);
+    if (result != PreviewRenderResult::Success)
+        return result;
+    auto second = definition;
+    second.example = *comparison;
+    result = renderOne(second, source, request, generation, b, progress, 49, 49);
+    if (result != PreviewRenderResult::Success)
+        return result;
+    // Match stereo RMS over the source, excluding the tail. Attenuation only.
+    double ea = 0, eb = 0;
+    for (std::size_t c = 0; c < a.channels; ++c)
+        for (std::size_t i = 0; i < source.size(); ++i) {
+            const double x = a.processed[c][i], y = b.processed[c][i];
+            ea += x * x;
+            eb += y * y;
+        }
+    if (std::min(ea, eb) > 1e-12 * static_cast<double>(source.size() * a.channels)) {
+        auto &louder = ea > eb ? a : b;
+        const double gain = std::sqrt(std::min(ea, eb) / std::max(ea, eb));
+        for (std::size_t c = 0; c < louder.channels; ++c)
+            for (auto &value : louder.processed[c])
+                value = static_cast<float>(value * gain);
+    }
+    if (generation.load(std::memory_order_acquire) != request.generation)
+        return PreviewRenderResult::Cancelled;
+    a.dry = std::move(b.processed);
+    output = std::move(a);
+    progress.store(100, std::memory_order_relaxed);
+    return PreviewRenderResult::Success;
 }
 } // namespace darkvoice

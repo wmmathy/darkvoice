@@ -54,7 +54,7 @@ void playToEnd(darkvoice::EffectPreviewService &service) {
     std::array<float *, 2> channels{left.data(), right.data()};
     float peak = 0;
     bool replaced = false, played = false;
-    for (int block = 0; block < 2000; ++block) {
+    for (int block = 0; block < 3200; ++block) {
         left.fill(0);
         right.fill(0);
         const auto result = service.process(channels, left.size(), false);
@@ -102,6 +102,8 @@ int main() {
                 const auto waiting = ready(service);
                 require(waiting.voice == voice && waiting.sampleKind == kind,
                         "Source metadata mismatch");
+                if (kind == PreviewSampleKind::Singing)
+                    require(waiting.totalFrames > 10 * format.sampleRate, "Song truncated");
                 require(waiting.state == PreviewState::WaitingForAudio,
                         "Suspended callbacks falsely playing");
                 require(!service.request(id, static_cast<PreviewVoice>(255), kind),

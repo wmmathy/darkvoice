@@ -42,3 +42,16 @@ inference about the user or a physiological voice-transformation claim.
 Exact worker/player/catalog interfaces and future DSP additions must be recorded
 in COMPONENT_CONTRACTS.md before independent implementation assignments. Manual
 microphone, listening and DAW testing remains deferred as previously requested.
+
+## Windows x64 beta — 2026-12-18
+
+Windows delivery precedes Apple builds. Include standalone Studio, VST3,
+checksums, installation instructions and a manual checklist. Improve usability
+and test implemented functions now, superseding all previous manual deferrals.
+Preserve existing gates, experimental branches, state and automation compatibility.
+Unsigned workflow artifacts are authorized. Public release publication is separate.
+
+## Whole-preset previews and sung examples
+
+Audition complete presets as well as individual effects. Replace sustained
+vowels with natural song performances that make comparisons easier.

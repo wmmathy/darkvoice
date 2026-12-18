@@ -1040,3 +1040,27 @@ head checks and normal review still gate PR48; no merge or release is claimed.
 Preview now includes Character/quality integration ancestry without modifying
 preview runtime, UI, tests or build definitions. All active contracts and test
 repairs are retained. Exact-head validation remains pending before normal merge.
+
+## Windows x64 beta preparation — 2026-12-18
+
+PR48 merged. PR47 and PR49 remain drafts with passing head workflows and
+no submitted GitHub reviews at inspection. PR50 stacks on PR49, which contains
+PR47. Windows packaging and testing instructions are in WINDOWS_BETA.md.
+The editor uses a compact header below 740 px and exposes hover help.
+The parameter catalog, state schema and preview assets are unchanged.
+Manual qualification is now requested. Keep host and listening results distinct
+from automated tests. No release or merge is implied by workflow artifacts.
+
+## Preset audition
+
+Whole preset and Single effect modes share the preview worker. Factory and
+saved user presets are available without applying them. The original VocalSet
+song takes replace both vowel samples. Windows validation is pending.
+
+## Windows comparison update
+
+The user reported verification of the previous beta and doubler work.
+PRs 47, 49 and 50 passed the four PR workflows at c11a634, 116dc3a and
+55a2afc respectively. Independent integration review remains outstanding.
+Added a separate Wide factory sound and synchronized Compare A/B mode.
+No unqualified pitch, formant or harmony algorithms are exposed.

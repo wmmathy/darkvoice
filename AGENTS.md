@@ -105,3 +105,10 @@ User explicitly postpones manual host/microphone/listening tests until the other
 features are implemented so they can be verified together. Do not pause independent
 development to request those tests. Keep them deferred/unrun, preserve automated
 quality gates, and do not claim DAW/listening qualification from CI or auval.
+
+## Windows beta and manual checks — 2026-12-18
+
+The user supersedes the earlier deferral. Test implemented beta functions now
+and record manual, listening and host evidence separately. Prioritize unsigned
+Windows x64 Studio and VST3 artifacts over Apple delivery. Keep publication,
+signing and unqualified pitch/formant processing outside this beta.

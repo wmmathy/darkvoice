@@ -297,6 +297,8 @@ DarkVoiceEditor::DarkVoiceEditor(DarkVoiceProcessor &p, juce::File root)
         return juce::String(value < .5 ? "Tape" : "Tube");
     };
     sliders_[54].setTextBoxStyle(juce::Slider::TextBoxRight, true, 110, 28);
+    for (auto index : {37, 43, 49, 54, 65})
+        sliders_[index].updateText();
     quality_.setName("Processing quality");
     quality_.addItem("Live", 1);
     quality_.addItem("Studio", 2);
@@ -382,18 +384,20 @@ DarkVoiceEditor::DarkVoiceEditor(DarkVoiceProcessor &p, juce::File root)
     import_.onClick = [this] { chooseImport(); };
     export_.onClick = [this] { chooseExport(); };
     const auto result = bank_.refresh();
+    preview_.setTooltip("Hear a whole preset or one effect without changing your live sound.");
     addAndMakeVisible(preview_);
     preview_.onClick = [this] {
-        if (previewWindow_) {
+        if (previewWindow_ && previewWindow_->isVisible()) {
             previewWindow_->setVisible(true);
             previewWindow_->toFront(true);
             return;
         }
         struct PreviewWindow final : juce::DialogWindow {
-            explicit PreviewWindow(darkvoice::EffectPreviewService &service)
-                : DialogWindow("Effect examples", juce::Colour(0xff1c2229), true),
-                  service_(service) {
-                setContentOwned(new EffectPreviewPanel(service), true);
+            PreviewWindow(DarkVoiceProcessor &processor, const darkvoice::PresetBank &bank,
+                          const juce::String &selected)
+                : DialogWindow("Preview sound", juce::Colour(0xff1c2229), true),
+                  service_(processor.effectPreview()) {
+                setContentOwned(new EffectPreviewPanel(processor, bank, selected), true);
                 setUsingNativeTitleBar(true);
                 centreAroundComponent(nullptr, getWidth(), getHeight());
             }
@@ -403,14 +407,20 @@ DarkVoiceEditor::DarkVoiceEditor(DarkVoiceProcessor &p, juce::File root)
             }
             darkvoice::EffectPreviewService &service_;
         };
-        previewWindow_ = std::make_unique<PreviewWindow>(processor_.effectPreview());
+        previewWindow_.reset();
+        previewWindow_ = std::make_unique<PreviewWindow>(processor_, bank_, selectedId());
         previewWindow_->setVisible(true);
     };
     refreshPresets();
-    showResult(result, "6 factory sounds / Save as creates a user copy");
+    const auto &presets = bank_.presets();
+    const auto count = std::count_if(presets.begin(), presets.end(),
+                                     [](const auto &preset) { return preset.factory; });
+    showResult(result, juce::String(static_cast<int>(count)) +
+                           " factory sounds / Save as creates a user copy");
     setResizable(true, true);
-    setResizeLimits(900, 780, 1200, 1000);
-    setSize(900, 780);
+    setResizeLimits(900, 680, 1200, 1000);
+    const auto *display = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay();
+    setSize(900, display && display->userArea.getHeight() < 860 ? 680 : 780);
     timerCallback();
     startTimerHz(20);
 }
@@ -503,15 +513,17 @@ void DarkVoiceEditor::chooseExport() {
 void DarkVoiceEditor::paint(juce::Graphics &g) {
     g.fillAll(background);
     g.setColour(accent);
-    g.fillRect(24, 24, 4, 45);
+    const bool compact = getHeight() < 740;
+    g.fillRect(24, compact ? 7 : 24, 4, compact ? 26 : 45);
     g.setColour(text);
     g.setFont(juce::Font(juce::FontOptions(27.0f, juce::Font::bold)));
-    g.drawText(processor_.getName().toUpperCase(), 40, 19, getWidth() - 275, 34,
-               juce::Justification::centredLeft);
+    g.drawText(processor_.getName().toUpperCase(), 40, compact ? 3 : 19,
+               getWidth() - (compact ? 580 : 275), 34, juce::Justification::centredLeft);
     g.setFont(juce::Font(juce::FontOptions(13.0f)));
     g.setColour(juce::Colour(0xff9ba6b4));
-    g.drawText("DEVELOPMENT BUILD  /  Real DSP / Local presets / Editable sound", 40, 55,
-               getWidth() - 420, 24, juce::Justification::centredLeft);
+    if (!compact)
+        g.drawText("DEVELOPMENT BUILD  /  Real DSP / Local presets / Editable sound", 40, 55,
+                   getWidth() - 420, 24, juce::Justification::centredLeft);
     g.setFont(juce::Font(juce::FontOptions(12.0f)));
     g.drawText(
         "Latency: " + juce::String(processor_.getLatencySamples()) +
@@ -519,22 +531,24 @@ void DarkVoiceEditor::paint(juce::Graphics &g) {
         24, getHeight() - 30, getWidth() - 48, 22, juce::Justification::centredLeft);
 }
 void DarkVoiceEditor::resized() {
-    preview_.setBounds(getWidth() - 156, 141, 132, 30);
-    quality_.setBounds(getWidth() - 190, 22, 166, 28);
-    qualityStatus_.setBounds(getWidth() - 360, 54, 336, 30);
+    const bool compact = getHeight() < 740;
+    const int shift = compact ? 62 : 0;
+    preview_.setBounds(getWidth() - 156, 141 - shift, 132, 30);
+    quality_.setBounds(getWidth() - 190, compact ? 6 : 22, 166, 28);
+    qualityStatus_.setBounds(getWidth() - (compact ? 536 : 360), compact ? 6 : 54, 336, 30);
     const int width = getWidth() - 48;
-    search_.setBounds(24, 99, 180, 30);
-    presets_.setBounds(216, 99, width - 390, 30);
-    load_.setBounds(getWidth() - 192, 99, 72, 30);
-    favorite_.setBounds(getWidth() - 115, 99, 95, 30);
-    name_.setBounds(24, 141, 240, 30);
-    save_.setBounds(274, 141, 82, 30);
-    rename_.setBounds(364, 141, 82, 30);
-    import_.setBounds(454, 141, 70, 30);
-    export_.setBounds(532, 141, 70, 30);
-    favoritesOnly_.setBounds(610, 141, 120, 30);
-    status_.setBounds(24, 178, width, 28);
-    tabs_.setBounds(24, 214, width, getHeight() - 316);
+    search_.setBounds(24, compact ? 43 : 99, 180, 30);
+    presets_.setBounds(216, compact ? 43 : 99, width - 390, 30);
+    load_.setBounds(getWidth() - 192, compact ? 43 : 99, 72, 30);
+    favorite_.setBounds(getWidth() - 115, compact ? 43 : 99, 95, 30);
+    name_.setBounds(24, 141 - shift, 240, 30);
+    save_.setBounds(274, 141 - shift, 82, 30);
+    rename_.setBounds(364, 141 - shift, 82, 30);
+    import_.setBounds(454, 141 - shift, 70, 30);
+    export_.setBounds(532, 141 - shift, 70, 30);
+    favoritesOnly_.setBounds(610, 141 - shift, 120, 30);
+    status_.setBounds(24, 178 - shift, width, 28);
+    tabs_.setBounds(24, 214 - shift, width, getHeight() - 316 + shift);
     const int contentWidth = tabs_.getWidth() - tabs_.getTabBarDepth() - 8;
     for (std::size_t i = 0; i < sliders_.size(); ++i) {
         const auto page = i < 7    ? 0U

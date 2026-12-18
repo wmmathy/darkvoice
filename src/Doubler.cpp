@@ -86,7 +86,7 @@ void Doubler::reset() noexcept {
     wander_[0].reset(0x12345678U);
     wander_[1].reset(0x9e3779b9U);
     for (auto &ring : rings_)
-        std::fill(ring.begin(), ring.end(), 0);
+        std::fill(ring.begin(), ring.end(), 0.0f);
 }
 bool Doubler::process(std::span<float *> channels, std::size_t frames) noexcept {
     if (rate_ == 0 || channels.size() != channels_ || frames > maxFrames_)

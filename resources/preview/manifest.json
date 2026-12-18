@@ -89,27 +89,23 @@
       "file": "male_singing.wav",
       "voice": "male",
       "kind": "singing",
-      "speakerId": "m8",
+      "speakerId": "m5",
       "publishedVoiceLabel": "male",
       "sampleRate": 44100,
       "channels": 1,
       "bitsPerSample": 16,
-      "frames": 459437,
+      "frames": 523956,
       "cueStartFrame": 0,
-      "cueFrames": 264600,
-      "sourceSha256": "9adce8c9c6d3bc93c1c8f3d4604d2007e5a9f0c83b0670e4be29570ef1d35628",
-      "destinationSha256": "9adce8c9c6d3bc93c1c8f3d4604d2007e5a9f0c83b0670e4be29570ef1d35628",
+      "cueFrames": 523956,
+      "sourceSha256": "8b2e362e6df63a5ae35f99cdb3eb1bc1bf1c259f95a4fc205a3646da39876f18",
+      "destinationSha256": "8b2e362e6df63a5ae35f99cdb3eb1bc1bf1c259f95a4fc205a3646da39876f18",
       "source": {
-        "repository": "mblackman/vocalset-vowel-voicebanks",
-        "commit": "c48ab544e94e9788fec11be52b365026bb4a017c",
-        "path": "source/vocalset/m8_long_straight_a.wav",
-        "url": "https://raw.githubusercontent.com/mblackman/vocalset-vowel-voicebanks/c48ab544e94e9788fec11be52b365026bb4a017c/source/vocalset/m8_long_straight_a.wav",
-        "publishedMetadataUrl": "https://raw.githubusercontent.com/mblackman/vocalset-vowel-voicebanks/c48ab544e94e9788fec11be52b365026bb4a017c/source/vocalset/README-vocalset.txt",
-        "licenceNoticeUrl": "https://raw.githubusercontent.com/mblackman/vocalset-vowel-voicebanks/c48ab544e94e9788fec11be52b365026bb4a017c/source/vocalset/LICENSE-vocalset.txt",
-        "recordingOrigin": "VocalSet v1.2, https://zenodo.org/records/1442513",
+        "repository": "zenodo",
+        "commit": "1442513",
+        "path": "data_by_singer/male5/excerpts/straight/m5_row_straight.wav",
+        "url": "https://zenodo.org/records/1442513/files/VocalSet1-2.zip",
         "priorChanges": [
-          "The mirror identifies source/vocalset files as full source recordings, separate from its processed 80 ms voicebank clips.",
-          "DarkVoice retains these downloaded source bytes unchanged."
+          "Original VocalSet v1.2 ZIP member, unchanged. Runtime gain, resampling, fades and effects only."
         ]
       },
       "licence": {
@@ -119,8 +115,8 @@
         "url": "https://creativecommons.org/licenses/by/4.0/"
       },
       "provenance": {
-        "primaryArchiveByteIdentityVerified": false,
-        "note": "The pinned mirror explicitly supplies original recording CC BY 4.0 notice and singer metadata. Direct primary Zenodo/DataCite access was denied by environment network policy; original archive byte identity has not been independently verified."
+        "primaryArchiveByteIdentityVerified": true,
+        "note": "Retrieved directly from the publisher archive via its ZIP central directory. SHA-256 covers the uncompressed member."
       }
     },
     {
@@ -128,27 +124,23 @@
       "file": "female_singing.wav",
       "voice": "female",
       "kind": "singing",
-      "speakerId": "f1",
+      "speakerId": "f4",
       "publishedVoiceLabel": "female",
       "sampleRate": 44100,
       "channels": 1,
       "bitsPerSample": 16,
-      "frames": 521379,
+      "frames": 454468,
       "cueStartFrame": 0,
-      "cueFrames": 264600,
-      "sourceSha256": "e1ff90d89de7e30a4dd717dd642173e57b083832f38e74eb8033d349c02bc340",
-      "destinationSha256": "e1ff90d89de7e30a4dd717dd642173e57b083832f38e74eb8033d349c02bc340",
+      "cueFrames": 454468,
+      "sourceSha256": "f823620aad0222d56251544b4619f3c0089d0267e68381543774359d87e59465",
+      "destinationSha256": "f823620aad0222d56251544b4619f3c0089d0267e68381543774359d87e59465",
       "source": {
-        "repository": "mblackman/vocalset-vowel-voicebanks",
-        "commit": "c48ab544e94e9788fec11be52b365026bb4a017c",
-        "path": "source/vocalset/f1_long_straight_a.wav",
-        "url": "https://raw.githubusercontent.com/mblackman/vocalset-vowel-voicebanks/c48ab544e94e9788fec11be52b365026bb4a017c/source/vocalset/f1_long_straight_a.wav",
-        "publishedMetadataUrl": "https://raw.githubusercontent.com/mblackman/vocalset-vowel-voicebanks/c48ab544e94e9788fec11be52b365026bb4a017c/source/vocalset/README-vocalset.txt",
-        "licenceNoticeUrl": "https://raw.githubusercontent.com/mblackman/vocalset-vowel-voicebanks/c48ab544e94e9788fec11be52b365026bb4a017c/source/vocalset/LICENSE-vocalset.txt",
-        "recordingOrigin": "VocalSet v1.2, https://zenodo.org/records/1442513",
+        "repository": "zenodo",
+        "commit": "1442513",
+        "path": "data_by_singer/female4/excerpts/straight/f4_row_straight.wav",
+        "url": "https://zenodo.org/records/1442513/files/VocalSet1-2.zip",
         "priorChanges": [
-          "The mirror identifies source/vocalset files as full source recordings, separate from its processed 80 ms voicebank clips.",
-          "DarkVoice retains these downloaded source bytes unchanged."
+          "Original VocalSet v1.2 ZIP member, unchanged. Runtime gain, resampling, fades and effects only."
         ]
       },
       "licence": {
@@ -158,8 +150,8 @@
         "url": "https://creativecommons.org/licenses/by/4.0/"
       },
       "provenance": {
-        "primaryArchiveByteIdentityVerified": false,
-        "note": "The pinned mirror explicitly supplies original recording CC BY 4.0 notice and singer metadata. Direct primary Zenodo/DataCite access was denied by environment network policy; original archive byte identity has not been independently verified."
+        "primaryArchiveByteIdentityVerified": true,
+        "note": "Retrieved directly from the publisher archive via its ZIP central directory. SHA-256 covers the uncompressed member."
       }
     }
   ]

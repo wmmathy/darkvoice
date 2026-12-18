@@ -133,6 +133,55 @@ void alignmentTests() {
                       "effect tail frame bound");
             }
 }
+void comparisonTests() {
+    using namespace darkvoice;
+    PreviewDefinition a{65534, "A", {}, PreviewSampleKind::Singing, false, .05};
+    auto b = a.example;
+    b.doublerMix = .48f;
+    b.doublerSeparationMs = 29;
+    b.doublerVariationMs = 5;
+    b.doublerRateHz = .9f;
+    PreviewRequest r;
+    r.effect = a.id;
+    r.generation = 42;
+    std::atomic<std::uint64_t> gen{42};
+    std::atomic<unsigned> progress{0};
+    PreviewClip clip;
+    for (double rate : {44100., 48000., 88200., 96000.})
+        for (std::size_t channels : {1U, 2U}) {
+            const auto source = fixture(rate, .25);
+            r.format.sampleRate = rate;
+            r.format.channels = channels;
+            auto render = [&] { return renderPreview(a, source, r, gen, clip, progress, &b); };
+            check(render() == PreviewRenderResult::Success && progress.load() == 100,
+                  "paired render");
+            double ea = 0, eb = 0, diff = 0;
+            for (std::size_t c = 0; c < channels; ++c) {
+                check(clip.processed[c].size() == clip.dry[c].size() && clip.frames > source.size(),
+                      "paired tail");
+                for (std::size_t i = 0; i < source.size(); ++i) {
+                    const double x = clip.processed[c][i], y = clip.dry[c][i];
+                    ea += x * x;
+                    eb += y * y;
+                    diff += (x - y) * (x - y);
+                }
+            }
+            check(ea > 0 && std::abs(ea - eb) < 1e-6 * ea && diff > .01 * ea,
+                  "matched energy with audible signal difference");
+            std::swap(a.example, b);
+            auto first = std::move(clip);
+            check(render() == PreviewRenderResult::Success && clip.dry == first.processed &&
+                      clip.processed == first.dry,
+                  "swapping A and B swaps exact samples");
+            std::swap(a.example, b);
+        }
+    b.drive = std::numeric_limits<float>::quiet_NaN();
+    clip.generation = 999;
+    check(renderPreview(a, fixture(96000), r, gen, clip, progress, &b) ==
+                  PreviewRenderResult::InvalidInput &&
+              clip.generation == 999,
+          "invalid B never publishes A");
+}
 void failuresAndGain() {
     auto d = *darkvoice::previewDefinition(1);
     darkvoice::PreviewRequest r;
@@ -178,7 +227,7 @@ void failuresAndGain() {
     gen = 2;
     source.clear();
     invalid();
-    source.assign(288001, 0);
+    source.assign(576001, 0);
     invalid();
     source = fixture(48000);
     d = *darkvoice::previewDefinition(10);
@@ -209,7 +258,10 @@ void failuresAndGain() {
     source.assign(288000, 0);
     d.tailSeconds = 3;
     check(render() == darkvoice::PreviewRenderResult::Success && clip.frames == 432000,
-          "maximum source and tail");
+          "six second source and tail");
+    source.assign(576000, 0);
+    check(render() == darkvoice::PreviewRenderResult::Success && clip.frames == 720000,
+          "maximum song and tail");
     d = *darkvoice::previewDefinition(5);
     r.effect = d.id;
     source.assign(4800, 0);
@@ -222,7 +274,7 @@ void failuresAndGain() {
     source.clear();
     clip.generation = 999;
     invalid();
-    source.assign(288001, 0);
+    source.assign(576001, 0);
     invalid();
     // Cancel after real processing has begun, rather than merely a stale request.
     source = fixture(48000, 6);
@@ -242,6 +294,7 @@ void failuresAndGain() {
 int main() {
     catalogTests();
     alignmentTests();
+    comparisonTests();
     failuresAndGain();
     std::printf("Preview renderer: %d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;

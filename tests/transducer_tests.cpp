@@ -1,3 +1,4 @@
+#include "AlignedStorage.hpp"
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -61,8 +62,8 @@ DV_NOINLINE void operator delete[](void *memory, std::size_t) noexcept {
 DV_NOINLINE void *operator new(std::size_t size, std::align_val_t alignment) {
     if (callback)
         ++allocations;
-    void *memory = nullptr;
-    if (posix_memalign(&memory, static_cast<std::size_t>(alignment), size == 0 ? 1 : size) == 0)
+    if (auto *memory =
+            test_storage::allocate(size == 0 ? 1 : size, static_cast<std::size_t>(alignment)))
         return memory;
     throw std::bad_alloc();
 }
@@ -70,7 +71,9 @@ DV_NOINLINE void *operator new[](std::size_t size, std::align_val_t alignment) {
     return ::operator new(size, alignment);
 }
 DV_NOINLINE void operator delete(void *memory, std::align_val_t) noexcept {
-    ::operator delete(memory);
+    if (callback && memory)
+        ++deallocations;
+    test_storage::release(memory);
 }
 DV_NOINLINE void operator delete[](void *memory, std::align_val_t alignment) noexcept {
     ::operator delete(memory, alignment);

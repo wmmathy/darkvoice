@@ -40,11 +40,29 @@ int main(int argc, char **argv) {
         }
 #endif
         std::unique_ptr<juce::AudioProcessorEditor> editor(new DarkVoiceEditor(processor, root));
-        if (!editor || editor->getWidth() < 900 || editor->getHeight() < 780)
+        if (!editor || editor->getWidth() < 900 || editor->getHeight() < 680)
             return 1;
         std::vector<juce::Component *> components;
         std::set<juce::Component *> visited;
         collect(*editor, components, visited);
+        bool factoryCount = false;
+        for (auto *component : components)
+            if (auto *label = dynamic_cast<juce::Label *>(component))
+                factoryCount |= label->getText().startsWith("16 factory sounds /");
+        if (!factoryCount)
+            return 56;
+        editor->setSize(900, 680);
+        for (auto *component : components) {
+            if (auto *tabs = dynamic_cast<juce::TabbedComponent *>(component)) {
+                for (int i = 0; i < 14; ++i) {
+                    const auto *tab = tabs->getTabbedButtonBar().getTabButton(i);
+                    if (!tab || !tab->isVisible() || tab->getHeight() < 30 ||
+                        tab->getBottom() > tabs->getHeight())
+                        return 55;
+                }
+            }
+        }
+        editor->setSize(900, 780);
         int controls = 0;
         juce::Slider *input = nullptr;
         juce::ToggleButton *bypass = nullptr;
@@ -384,7 +402,7 @@ int main(int argc, char **argv) {
         juce::TextButton *previewButton = nullptr;
         for (auto *component : components)
             if (auto *button = dynamic_cast<juce::TextButton *>(component);
-                button && button->getButtonText() == "Preview effects...")
+                button && button->getButtonText() == "Preview sound...")
                 previewButton = button;
         if (!previewButton || previewButton->getBounds() != juce::Rectangle<int>(744, 141, 132, 30))
             return 41;
@@ -393,7 +411,7 @@ int main(int argc, char **argv) {
         for (int i = 0; i < juce::TopLevelWindow::getNumTopLevelWindows(); ++i)
             if (auto *window =
                     dynamic_cast<juce::DialogWindow *>(juce::TopLevelWindow::getTopLevelWindow(i));
-                window && window->getName() == "Effect examples")
+                window && window->getName() == "Preview sound")
                 previewWindow = window;
         if (!previewWindow || !previewWindow->isVisible())
             return 42;
@@ -401,9 +419,20 @@ int main(int argc, char **argv) {
         std::set<juce::Component *> previewVisited;
         collect(*previewWindow, previewComponents, previewVisited);
         juce::ComboBox *voice = nullptr, *effect = nullptr;
+        juce::ComboBox *previewMode = nullptr, *previewPreset = nullptr;
+        juce::TextButton *nextSound = nullptr;
         juce::TextButton *play = nullptr, *stop = nullptr;
         juce::ToggleButton *processed = nullptr;
         for (auto *component : previewComponents) {
+            if (auto *combo = dynamic_cast<juce::ComboBox *>(component)) {
+                if (combo->getName() == "Preview mode")
+                    previewMode = combo;
+                if (combo->getName() == "Preview preset")
+                    previewPreset = combo;
+            }
+            if (auto *button = dynamic_cast<juce::TextButton *>(component);
+                button && button->getButtonText() == "Next")
+                nextSound = button;
             if (auto *combo = dynamic_cast<juce::ComboBox *>(component);
                 combo && combo->getName() == "Preview voice")
                 voice = combo;
@@ -417,15 +446,26 @@ int main(int argc, char **argv) {
                     stop = button;
             }
             if (auto *button = dynamic_cast<juce::ToggleButton *>(component);
-                button && button->getButtonText() == "Effect (off = Dry)")
+                button && button->getButtonText() == "Processed (off = Dry)")
                 processed = button;
         }
         if (!voice || !effect || effect->getNumItems() != 30 || !play || !stop || !processed)
             return 43;
         juce::MemoryBlock previewBefore;
         processor.getStateInformation(previewBefore);
-        for (int selectedEffect : {1, 28, 29, 30}) {
-            effect->setSelectedId(selectedEffect, juce::sendNotificationSync);
+        if (!previewMode || !previewPreset || !nextSound || previewMode->getSelectedId() != 1 ||
+            !previewPreset->getText().contains("Industrial Bass") ||
+            previewPreset->getNumItems() != 16)
+            return 57;
+        nextSound->onClick();
+        if (previewPreset->getText().contains("Industrial Bass") ||
+            presetSelection->getSelectedId() != industrial)
+            return 58;
+        for (int selectedEffect : {static_cast<int>(darkvoice::presetPreviewId), 1, 28, 29, 30}) {
+            if (selectedEffect != darkvoice::presetPreviewId) {
+                previewMode->setSelectedId(2, juce::sendNotificationSync);
+                effect->setSelectedId(selectedEffect, juce::sendNotificationSync);
+            }
             for (int selectedVoice : {1, 2}) {
                 voice->setSelectedId(selectedVoice, juce::sendNotificationSync);
                 play->onClick();
@@ -449,6 +489,11 @@ int main(int argc, char **argv) {
                         (selectedVoice == 1 ? darkvoice::PreviewVoice::Male
                                             : darkvoice::PreviewVoice::Female))
                     return 44;
+                if (selectedEffect == darkvoice::presetPreviewId &&
+                    (processor.effectPreview().status().sampleKind !=
+                         darkvoice::PreviewSampleKind::Singing ||
+                     processor.effectPreview().status().totalFrames < 13 * 48000))
+                    return 59;
                 float previewPeak = 0;
                 for (int block = 0; block < 96; ++block) {
                     previewAudio.clear();
@@ -479,6 +524,65 @@ int main(int argc, char **argv) {
                     return 47;
             }
         }
+        juce::ComboBox *other = nullptr, *source = nullptr;
+        juce::TextButton *listenA = nullptr, *listenB = nullptr;
+        for (auto *child : previewComponents) {
+            if (auto *box = dynamic_cast<juce::ComboBox *>(child)) {
+                if (box->getName() == "Preview preset B")
+                    other = box;
+                if (box->getName() == "Preview source")
+                    source = box;
+            }
+            if (auto *button = dynamic_cast<juce::TextButton *>(child)) {
+                if (button->getButtonText() == "Listen A")
+                    listenA = button;
+                if (button->getButtonText() == "Listen B")
+                    listenB = button;
+            }
+        }
+        if (!other || !listenA || !listenB || !source)
+            return 60;
+        previewMode->setSelectedId(3, juce::sendNotificationSync);
+        if (!other->isVisible() || !other->getText().contains("Double Tracked Rock Wide") ||
+            processed->isVisible() || effect->isVisible())
+            return 61;
+        previewPreset->setSelectedId(other->getSelectedId(), juce::sendNotificationSync);
+        if (play->isEnabled())
+            return 62;
+        for (int i = 0; i < previewPreset->getNumItems(); ++i)
+            if (previewPreset->getItemText(i).startsWith("Double Tracked Rock  [factory]"))
+                previewPreset->setSelectedItemIndex(i, juce::sendNotificationSync);
+        source->setSelectedId(2, juce::sendNotificationSync);
+        if (!play->isEnabled() || !listenA->getToggleState())
+            return 63;
+        play->onClick();
+        juce::AudioBuffer<float> pairAudio(2, 512);
+        juce::MidiBuffer pairMidi;
+        const auto limit = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+        while (processor.effectPreview().status().state != darkvoice::PreviewState::Playing) {
+            if (std::chrono::steady_clock::now() > limit)
+                return 64;
+            pairAudio.clear();
+            processor.processBlock(pairAudio, pairMidi);
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        const auto position = processor.effectPreview().status().positionFrames;
+        listenB->onClick();
+        pairAudio.clear();
+        processor.processBlock(pairAudio, pairMidi);
+        const auto switched = processor.effectPreview().status();
+        if (switched.processed || switched.positionFrames != position + 512 ||
+            !listenB->getToggleState())
+            return 65;
+        listenA->onClick();
+        if (!processor.effectPreview().status().processed || listenB->getToggleState())
+            return 66;
+        stop->onClick();
+        for (int i = 0; i < 32; ++i) {
+            pairAudio.clear();
+            processor.processBlock(pairAudio, pairMidi);
+        }
+        source->setSelectedId(3, juce::sendNotificationSync);
         if (argc > 2) {
             // Let the progress bar's own timer observe the stopped playback
             // before capturing; audio above deliberately runs faster than wall time.

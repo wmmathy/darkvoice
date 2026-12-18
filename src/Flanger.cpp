@@ -50,7 +50,7 @@ void Flanger::reset() noexcept {
     position_ = 0;
     phase_ = 0;
     for (auto &ring : rings_)
-        std::fill(ring.begin(), ring.end(), 0);
+        std::fill(ring.begin(), ring.end(), 0.0f);
 }
 bool Flanger::process(std::span<float *> channels, std::size_t frames) noexcept {
     if (rate_ == 0 || channels.size() != channels_ || frames > maxFrames_)

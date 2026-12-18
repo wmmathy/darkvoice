@@ -44,6 +44,12 @@ PreviewError decode(const PreviewRequest &request, std::vector<float> &output) {
     const auto *source = buffer.getReadPointer(0);
     if (!std::all_of(source, source + frames, [](float x) { return std::isfinite(x); }))
         return PreviewError::DecodeFailure;
+    if (request.sampleKind == PreviewSampleKind::Singing) {
+        const auto peak = buffer.getMagnitude(0, 0, static_cast<int>(frames));
+        if (peak < .0001f)
+            return PreviewError::DecodeFailure;
+        buffer.applyGain(.6f / peak);
+    }
     if (reader->sampleRate == request.format.sampleRate) {
         output.assign(source, source + frames);
         return PreviewError::None;
@@ -70,7 +76,12 @@ struct EffectPreviewService::Impl {
     mutable std::mutex mutex;
     std::condition_variable condition;
     std::thread worker;
-    std::optional<PreviewRequest> pending;
+    struct Job {
+        PreviewRequest request;
+        PreviewDefinition definition;
+        std::optional<EngineParameters> comparison;
+    };
+    std::optional<Job> pending;
     PreviewRequest current;
     PreviewFormat format;
     PreviewError error = PreviewError::None;
@@ -109,12 +120,16 @@ struct EffectPreviewService::Impl {
     void run() noexcept {
         for (;;) {
             PreviewRequest request;
+            PreviewDefinition definition;
+            std::optional<EngineParameters> comparison;
             {
                 std::unique_lock lock(mutex);
                 condition.wait(lock, [&] { return quitting || pending.has_value(); });
                 if (quitting)
                     return;
-                request = *pending;
+                request = pending->request;
+                definition = pending->definition;
+                comparison = pending->comparison;
                 pending.reset();
             }
             workingGeneration.store(request.generation);
@@ -146,8 +161,9 @@ struct EffectPreviewService::Impl {
                 failure = decode(request, source);
                 if (failure == PreviewError::None &&
                     exchange.renderGeneration.load() == request.generation)
-                    result = renderPreview(*previewDefinition(request.effect), source, request,
-                                           exchange.renderGeneration, slot.clip, progress);
+                    result =
+                        renderPreview(definition, source, request, exchange.renderGeneration,
+                                      slot.clip, progress, comparison ? &*comparison : nullptr);
                 if (failure == PreviewError::None && result != PreviewRenderResult::Success &&
                     result != PreviewRenderResult::Cancelled)
                     failure = PreviewError::RenderFailure;
@@ -200,11 +216,23 @@ void EffectPreviewService::release() noexcept {
 }
 bool EffectPreviewService::request(PreviewEffectId id, PreviewVoice voice, PreviewSampleKind kind) {
     const auto *definition = previewDefinition(id);
+    return definition && enqueue(*definition, voice, kind);
+}
+bool EffectPreviewService::requestPreset(const EngineParameters &sound, PreviewVoice voice,
+                                         PreviewSampleKind kind,
+                                         std::optional<EngineParameters> comparison) {
+    return enqueue({presetPreviewId, "Whole preset", sound, PreviewSampleKind::Singing, false,
+                    maximumPreviewTailSeconds},
+                   voice, kind, comparison);
+}
+bool EffectPreviewService::enqueue(const PreviewDefinition &definition, PreviewVoice voice,
+                                   PreviewSampleKind kind,
+                                   std::optional<EngineParameters> comparison) {
     std::lock_guard lock(impl_->mutex);
-    if (!definition || !validPreviewVoice(voice) || !validPreviewSampleKind(kind))
+    if (!validPreviewVoice(voice) || !validPreviewSampleKind(kind))
         return false;
     if (!impl_->prepared || impl_->quitting ||
-        (definition->stereoDemonstration && impl_->format.channels != 2))
+        (definition.stereoDemonstration && impl_->format.channels != 2))
         return false;
     if (!impl_->worker.joinable()) {
         try {
@@ -214,8 +242,8 @@ bool EffectPreviewService::request(PreviewEffectId id, PreviewVoice voice, Previ
             return false;
         }
     }
-    impl_->current = {id, voice, kind, impl_->format, ++impl_->serial};
-    impl_->pending = impl_->current;
+    impl_->current = {definition.id, voice, kind, impl_->format, ++impl_->serial};
+    impl_->pending = Impl::Job{impl_->current, definition, comparison};
     impl_->error = PreviewError::None;
     impl_->exchange.renderGeneration.store(impl_->serial);
     impl_->exchange.requestedGeneration.store(impl_->serial);

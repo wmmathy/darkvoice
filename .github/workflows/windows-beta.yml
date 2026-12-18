@@ -1,0 +1,37 @@
+name: Windows x64 beta
+on:
+  push:
+    branches: ['feature/windows/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  beta:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: juce-framework/JUCE
+          ref: 51a8a6d7aeae7326956d747737ccf1575e61e209
+          path: build/juce
+      - name: Configure x64
+        run: cmake -S . -B build/win -A x64 -DDARKVOICE_BUILD_PRODUCTS=ON -DDARKVOICE_JUCE_SOURCE_DIR=build/juce "-DCMAKE_CXX_FLAGS=/utf-8 /EHsc /MP4"
+      - name: Build Studio and plugins
+        run: cmake --build build/win --config Release --parallel 3 --target DarkVoiceStudio_Standalone DarkVoiceVocal_VST3 DarkVoiceMaster_VST3
+      - name: Build linked tests
+        run: cmake --build build/win --config Release --parallel 3 --target darkvoice_gui_smoke darkvoice_plugin_tests darkvoice_preset_tests darkvoice_effect_preview_service_tests darkvoice_analysis_worker_tests
+      - name: Check linked products
+        run: ctest --test-dir build/win -C Release --output-on-failure --no-tests=error -R '^(plugin|analysis|presets|preview)\.(state_and_audio|worker|persistence|service)$'
+      - name: Exercise editor
+        run: ./build/win/Release/darkvoice_gui_smoke.exe editor.png preview.png
+      - name: Assemble unsigned beta
+        run: |
+          ./tools/windows-beta.ps1
+          Copy-Item editor.png,preview.png build/dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DarkVoice-Windows-x64-unsigned
+          path: build/dist/*
+          if-no-files-found: error

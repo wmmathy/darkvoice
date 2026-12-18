@@ -2,7 +2,7 @@
 
 These are natural human recordings, not generated male/female voice conversions.
 Published source metadata supplies the male/female labels. Spoken material is
-labelled speech; the VocalSet material is sustained sung /a/, not spoken words.
+labelled speech; the VocalSet material is the song “Row, Row, Row Your Boat”.
 The four original downloaded WAV files are retained byte for byte. Suggested
 playback excerpts are metadata only; the runtime renderer may excerpt, apply
 shared edge fades and process effects. It does not change these original files.
@@ -41,10 +41,10 @@ these 16 kHz recordings as full-band 44.1/48 kHz capture after resampling.
 
 ## Singing samples — VocalSet
 
-`male_singing.wav`: VocalSet singer m8, published male/bass,
-original filename `m8_long_straight_a.wav`.
-`female_singing.wav`: VocalSet singer f1, published female/soprano,
-original filename `f1_long_straight_a.wav`.
+Both singers perform the same traditional song, “Row, Row, Row Your Boat”.
+Male m5 and female f4 sing the complete verse without backing tracks.
+DarkVoice plays the full source with input gain matched to a 0.6 peak before
+rendering, with shared fades, playback resampling and optional effects.
 
 Wilkins, J., Seetharaman, P., Wahl, A., & Pardo, B. (2018).
 “VocalSet: A Singing Voice Dataset.” Proceedings of the 19th International
@@ -53,22 +53,7 @@ Society for Music Information Retrieval Conference (ISMIR 2018).
 Recordings licensed Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/
 Source record (v1.2): https://zenodo.org/records/1442513
-Retain attribution, the licence link and an indication of excerpting, fades,
-resampling or effects if material is adapted. The original recording notice,
-singer metadata and mirror attribution are retained in `licenses/`.
-
-Pinned distribution mirror: mblackman/vocalset-vowel-voicebanks,
-`c48ab544e94e9788fec11be52b365026bb4a017c`, `source/vocalset/`.
-These are full source-file recordings, NOT the mirror's cut, faded and
-normalized 80 ms `voicebanks/` outputs. The mirror MIT code/arrangement licence
-does not replace CC BY 4.0 for the recordings.
-
-## Verification limits
-
-The manifest records immutable source URLs, published labels, source/destination
-SHA256, original PCM format and proposed cue bounds. No primary CMU archive byte
-comparison was performed. Direct Zenodo and DataCite access was denied by the
-research environment's network policy, so identity against the primary VocalSet
-archive remains unverified. The pinned mirrors supply explicit recording
-provenance and licence notices; no stronger primary-archive proof is claimed.
-Objective PCM/hash/clipping checks are not manual listening qualification.
+The original WAVs were extracted unchanged from VocalSet1-2.zip on Zenodo.
+The manifest pins their paths and hashes. The earlier vowel mirror's metadata
+is kept for historical attribution only. The speech files retain the mirror
+provenance described above. Keep the notices with any redistribution.

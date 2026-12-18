@@ -32,16 +32,14 @@ SOURCES = {
         "b152266467379260650c9c9959956efda37f3dc1e4bb3eeb4c5aad672b71501b",
     ),
     "male_singing": (
-        "male", "singing", "m8", "mblackman/vocalset-vowel-voicebanks",
-        "c48ab544e94e9788fec11be52b365026bb4a017c",
-        "source/vocalset/m8_long_straight_a.wav",
-        "9adce8c9c6d3bc93c1c8f3d4604d2007e5a9f0c83b0670e4be29570ef1d35628",
+        "male", "singing", "m5", "zenodo", "1442513",
+        "data_by_singer/male5/excerpts/straight/m5_row_straight.wav",
+        "8b2e362e6df63a5ae35f99cdb3eb1bc1bf1c259f95a4fc205a3646da39876f18",
     ),
     "female_singing": (
-        "female", "singing", "f1", "mblackman/vocalset-vowel-voicebanks",
-        "c48ab544e94e9788fec11be52b365026bb4a017c",
-        "source/vocalset/f1_long_straight_a.wav",
-        "e1ff90d89de7e30a4dd717dd642173e57b083832f38e74eb8033d349c02bc340",
+        "female", "singing", "f4", "zenodo", "1442513",
+        "data_by_singer/female4/excerpts/straight/f4_row_straight.wav",
+        "f823620aad0222d56251544b4619f3c0089d0267e68381543774359d87e59465",
     ),
 }
 NOTICES = {
@@ -141,7 +139,8 @@ def validate(root):
         require(isinstance(source, dict), "Missing source provenance")
         require(source.get("repository") == repo and source.get("commit") == commit and
                 source.get("path") == source_path and source.get("url") ==
-                f"https://raw.githubusercontent.com/{repo}/{commit}/{source_path}",
+                (f"https://raw.githubusercontent.com/{repo}/{commit}/{source_path}" if kind == "speech"
+                 else f"https://zenodo.org/records/{commit}/files/VocalSet1-2.zip"),
                 "Source pin/URL mismatch")
         require(isinstance(source.get("priorChanges"), list) and source["priorChanges"] and
                 all(isinstance(change, str) and change for change in source["priorChanges"]),
@@ -158,7 +157,9 @@ def validate(root):
                 type(asset.get("bitsPerSample")) is int and asset["bitsPerSample"] == 16,
                 "Declared PCM format does not match WAV")
         start = integer(asset.get("cueStartFrame"), 0, frames - 1, "cue start")
-        count = integer(asset.get("cueFrames"), 1, min(frames, rate * 6), "cue length")
+        count = integer(asset.get("cueFrames"), 1, min(frames, rate * (12 if kind == "singing" else 6)), "cue length")
+        if kind == "singing":
+            require(start == 0 and count == frames, "Song must play in full")
         require(start + count <= frames, "Cue exceeds recording")
         licence = asset.get("licence")
         require(isinstance(licence, dict), "Missing recording licence")
@@ -171,7 +172,7 @@ def validate(root):
                 "Licence hash mismatch")
         provenance = asset.get("provenance")
         require(isinstance(provenance, dict) and
-                provenance.get("primaryArchiveByteIdentityVerified") is False and
+                provenance.get("primaryArchiveByteIdentityVerified") is (kind == "singing") and
                 isinstance(provenance.get("note"), str) and provenance["note"],
                 "Primary archive verification limits must be preserved")
     return len(seen)
@@ -228,6 +229,9 @@ def self_test(root):
         expect_rejection(lambda d: d["assets"][0]["provenance"].update(
             primaryArchiveByteIdentityVerified=True), "unsupported primary identity claim")
 
+        expect_rejection(lambda d: d["assets"][2].update(cueFrames=264600), "truncated song")
+        expect_rejection(lambda d: d["assets"][3]["source"].update(path="other.wav"),
+                         "incorrect archive member")
         audio = test_root / "male_speech.wav"
         audio_bytes = audio.read_bytes()
         for contents in (None, audio_bytes[:-1]):

@@ -1,5 +1,22 @@
 # Changelog
 
+## Synchronized comparisons
+
+- Switch between two presets at the same playback position with RMS matching.
+- Add Double Tracked Rock Wide without changing the original preset.
+
+## Whole preset audition
+
+- Compare factory and saved presets without changing live parameters.
+- Replace both vowel examples with full male and female sung verses.
+- Add Previous and Next alongside individual effect previews.
+
+## Windows x64 beta preparation
+
+- Add unsigned Studio and VST3 workflow packaging, source archives and SHA-256.
+- Provide editor hover help and a 900 x 680 compact layout for short displays.
+- Support Windows aligned allocation probes and retain strict MSVC warnings.
+
 ## Effect examples and Transducer development
 
 - Add local male/female speech and singing effect examples, Dry/Effect playback

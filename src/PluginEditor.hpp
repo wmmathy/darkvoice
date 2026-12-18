@@ -33,6 +33,7 @@ class DarkVoiceEditor final : public juce::AudioProcessorEditor, private juce::T
     void chooseExport();
     DarkVoiceProcessor &processor_;
     DarkVoiceLookAndFeel look_;
+    juce::TooltipWindow help_{this, 550};
     juce::TabbedComponent tabs_{juce::TabbedButtonBar::TabsAtLeft};
     std::array<juce::Component, 14> pages_;
     std::array<juce::Slider, 67> sliders_;
@@ -48,7 +49,7 @@ class DarkVoiceEditor final : public juce::AudioProcessorEditor, private juce::T
     juce::ToggleButton favoritesOnly_{"Favorites"}, favorite_{"Favorite"};
     juce::TextButton load_{"Load"}, save_{"Save as"}, rename_{"Rename"}, import_{"Import"},
         export_{"Export"};
-    juce::TextButton preview_{"Preview effects..."};
+    juce::TextButton preview_{"Preview sound..."};
     std::unique_ptr<juce::DialogWindow> previewWindow_;
     std::vector<juce::String> visibleIds_;
     std::unique_ptr<juce::FileChooser> chooser_;
