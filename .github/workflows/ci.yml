@@ -13,6 +13,23 @@ permissions:
   contents: read
 
 jobs:
+  dynamic-measurement-tests:
+    name: Offline analyzer regression (not pitch qualification)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install measurement dependency
+        run: |
+          python3 -m venv build/measure
+          build/measure/bin/python -m pip install --only-binary=:all: numpy==2.2.6
+      - name: Check controls, including retained calibration failures
+        run: build/measure/bin/python -B tests/world_dynamic_measure_tests.py -v
+
   core:
     name: Core / ${{ matrix.os }} / ${{ matrix.configuration }}
     runs-on: ${{ matrix.os }}

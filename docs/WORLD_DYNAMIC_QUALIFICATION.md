@@ -125,3 +125,31 @@ This estimator checks activity timing, not consonant intelligibility or waveform
 identity. Calibrate unchanged and gain±3dB signals plus deliberate40/80ms shifted,
 extra-edge and missing-edge controls. Source/output duration and time coordinates
 remain fixed. Do not change the failed octave calibration or any earlier gate.
+
+## Supplemental odd harmonic measurement, protocol 1
+
+Use the unmodified b3b434a self-test controls and v2 windows. Retain all
+existing measurements, gates and CLI status. This experiment reports evidence
+only. A positive result cannot clear an ambiguous v2 window or enable a backend.
+
+Split the six cycles of phase-resampled audio into two disjoint three-cycle
+halves. In each, combine the six half-cycles with coefficients
+[1, -5, 10, -10, 5, -1] / 32. For a stable harmonic this has unity gain on
+odd orders and cancels even orders. The fifth difference also cancels changes
+through degree four in the even waveform across half cycles. For each half
+report residual RMS divided by original RMS, then measure normalized correlation
+of the two residuals. Use zero support for silent or degenerate halves.
+
+Before running the measurement, require both ratios >= 0.01 (-40 dB relative)
+and correlation >= 0.95, with no delay search. This requires a repeatable
+waveform with at most 10% normalized difference energy. These are engineering
+choices for synthetic fixtures only. Noise, subharmonics and phase-dependent
+distortion can create a residual. Absence of evidence is unresolved.
+
+In the frozen set, count every ambiguous window of a correct control lacking
+support and every ambiguous window of octave-high or even-only controls with
+spurious support. Either count above zero fails this diagnostic. Report counts
+by control and retain the original v1 and v2 decisions. Test mixed parity, pure
+even harmonics, polynomial level changes, below-threshold odd harmonics,
+silence, and odd components with opposite phase in the two halves. Do not
+change thresholds after observing results.

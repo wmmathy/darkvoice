@@ -170,3 +170,8 @@
 - Cover supported rates, variable partitions, stereo ratio, exact unity, float
   extremes, parameter transitions, lifecycle and callback allocation behavior.
 - Keep product routing/controls and oversampled mastering true-peak limiting pending.
+
+## Offline qualification work
+
+- Report repeatable odd harmonic energy in ambiguous phase windows alongside
+  the original failing measurements. Preserve the analyzer CLI exit status.
